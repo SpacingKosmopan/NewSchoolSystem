@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Document</title>
     <link rel="stylesheet" href="../style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css"
+    />
   </head>
   <body>
     <a href=".?page=schools">Zobacz szkoły</a>
@@ -93,47 +97,6 @@
       // * 2. AS LOGGED TEACHER, MANAGE DASHBOARD * //
       import { renderDashboard } from "../scripts/teacher_dashboard.js";
       if (loggedTeacherId != null) renderDashboard(loggedTeacherId);
-
-      (async () => {
-        const responseClass = await fetch(
-          "http://localhost:3000/api/classes/0",
-        );
-        if (!responseClass.ok) {
-          document.body.innerText = "class not found";
-          return;
-        }
-        const selectedClassResult = await responseClass.json();
-        selectedClass = selectedClassResult.result;
-
-        const responseStudents = await fetch(
-          `http://localhost:3000/api/classes/${selectedClass.id}/students`,
-        );
-        const studentsResult = await responseStudents.json();
-        classStudents = studentsResult.result;
-
-        const responseSubjects = await fetch(
-          `http://localhost:3000/api/subjects`,
-        );
-        const subjectsResult = await responseSubjects.json();
-        subjects = subjectsResult.result;
-
-        //
-        document.querySelector("#gradeInput").innerHTML = "";
-
-        gradesValues.forEach((g) => {
-          document.querySelector("#gradeInput").innerHTML +=
-            `<option value=${g.value}>${g.name}</option>`;
-        });
-
-        const subjectSelectField = document.getElementById("subjectInput");
-        subjectSelectField.innerHTML = "";
-        const values = Object.values(subjects);
-        values.forEach((value, index) => {
-          subjectSelectField.innerHTML += `<option value="${value}">${value}</option>`;
-        });
-        //
-        await renderStudents(classStudents);
-      })();
 
       async function renderStudents(students) {
         const container = document.createElement("div");
