@@ -1,178 +1,109 @@
 const express = require("express");
 const cors = require("cors");
+const fs = require("fs");
+const path = require("path");
+
 const app = express();
-app.use(cors());
 const PORT = 3000;
 
-// VARS
-
-let subjects = {
-  MATH: "Matematyka",
-  POLISH: "Język polski",
-  ENGLISH: "Język angielski",
-  BIOLOGY: "Biologia",
-};
-let gradeTypes = {
-  0: "aktywność",
-  1: "inna",
-  2: "kartkówka",
-  3: "odpowiedź ustna",
-  4: "przywidywana roczna",
-  5: "przewidywana śródroczna",
-  6: "roczna",
-  7: "sprawdzian",
-  8: "śródroczna",
-  9: "zadanie",
-  10: "zeszyt",
-};
-
-// Lista klas w szkole
-let classes = [
-  {
-    id: 0,
-    name: "1a",
-    profile: "matematyczno-fizyczny",
-    schoolYear: "2025/2026",
-    tutor: "mgr Janusz Nosacz",
-    students: [0, 1],
-  },
-  {
-    id: 1,
-    name: "1b",
-    profile: "biologiczno-chemiczny",
-    schoolYear: "2025/2026",
-    tutor: "dr Anna Nowak",
-    students: [2],
-  },
-];
-
-let students = [
-  {
-    id: 0,
-    firstName: "Jan",
-    lastName: "Kowalski",
-    classId: 0,
-    birthDate: "2010-05-14",
-    contact: {
-      email: "j.kowalski@szkola.pl",
-      parentPhone: "+48 500 600 700",
-    },
-  },
-  {
-    id: 1,
-    firstName: "Agnieszka",
-    lastName: "Jakaśtam",
-    classId: 0,
-    birthDate: "2010-06-10",
-    contact: {
-      email: "a.jjj@szkola.pl",
-      parentPhone: "+48 200 500 700",
-    },
-  },
-  {
-    id: 2,
-    firstName: "Marzanna",
-    lastName: "Utopiona",
-    classId: 1,
-    birthDate: "2010-01-09",
-    contact: {
-      email: "AAARGHHH@szkola.pl",
-      parentPhone: "+48 888 555 707",
-    },
-  },
-];
-
-// po student id
-let grades = {
-  0: [
-    {
-      subject: subjects.MATH,
-      grade: 3,
-      weight: 2,
-      comment: "Sprawdzian z ułamków",
-      improved: 5,
-    },
-    {
-      subject: subjects.ENGLISH,
-      grade: 4,
-      weight: 1,
-      comment: "Kartkówka słówka",
-      improved: null,
-    },
-    {
-      subject: subjects.MATH,
-      grade: 3,
-      weight: 2,
-      comment: "Sprawdzian z ułamków",
-      improved: null,
-    },
-  ],
-};
-
-//
-
+app.use(cors());
 app.use(express.json());
 
-app.get("/", (req, res) => {
-  res.send("Express.js is working properly");
-});
+const DB_PATH = path.join(__dirname, "db.json");
 
-// * CLASSES * //
+function loadDatabase() {
+  const data = fs.readFileSync(DB_PATH, "utf-8");
+  return JSON.parse(data);
+}
+
+function saveDatabase() {
+  fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2), "utf-8");
+}
+
+let db = loadDatabase();
+
+///
+
 app.get("/api/classes/:id/students", (req, res) => {
   const id = Number(req.params.id);
-  if (!classes.find((c) => c.id === id))
+
+  if (!db.classes.find((c) => c.id === id)) {
     return res.status(404).json({ message: "Class not found" });
-  const result = students.filter((s) => s.classId === id);
-  if (result.length === 0)
+  }
+
+  const result = db.students.filter((s) => s.classId === id);
+
+  if (result.length === 0) {
     return res.status(404).json({ message: "No students found" });
+  }
 
   res.json({ result });
 });
 
 app.get("/api/classes/:id", (req, res) => {
   const classId = Number(req.params.id);
-  const result = classes.find((c) => c.id === classId);
-  if (!result) return res.status(404).json({ message: "Class not found" });
 
-  return res.json({ result });
-});
+  const result = db.classes.find((c) => c.id === classId);
 
-// * STUDENTS * //
-app.get("/api/students/:id", (req, res) => {
-  const studentId = Number(req.params.id);
-  const student = students.find((student) => student.id === studentId);
-  if (!student) return res.status(404).json({ message: "Student not found" });
+  if (!result) {
+    return res.status(404).json({ message: "Class not found" });
+  }
 
-  res.json({ message: `GET request for studentId = ${studentId}` });
+  res.json({ result });
 });
 
 app.get("/api/students/:id/grades", (req, res) => {
   const studentId = Number(req.params.id);
-  if (!students.find((s) => s.id === studentId))
-    return res.status(404).json({ message: "Student not found" });
 
-  const result = grades[studentId];
+  if (!db.students.some((s) => s.id === studentId)) {
+    return res.status(404).json({
+      message: "Student not found",
+    });
+  }
+
+  const result = db.grades.filter((g) => g.studentId === studentId);
+
   res.json({ result });
 });
 
 app.post("/api/students/:id/grades", (req, res) => {
-  const studentId = parseInt(req.params.id);
+  const studentId = Number(req.params.id);
   const { grade, weight, subject, comment } = req.body;
 
-  if (isNaN(studentId) || !grade || !weight || !subject) {
-    return res.status(400).json({ error: "Missing data" });
+  const student = db.students.find((s) => s.id === studentId);
+
+  if (!student) {
+    return res.status(404).json({
+      message: "Student not found",
+    });
+  }
+
+  if (
+    !Number.isFinite(Number(grade)) ||
+    Number(grade) < 1 ||
+    Number(grade) > 6 ||
+    !Number.isInteger(Number(weight)) ||
+    Number(weight) < 1 ||
+    !Object.hasOwn(db.subjects, subject)
+  ) {
+    return res.status(400).json({
+      message: "Invalid data",
+    });
   }
 
   const newGrade = {
-    subject: subject,
-    grade: parseFloat(grade),
-    weight: parseInt(weight),
+    id: db.grades.length > 0 ? Math.max(...db.grades.map((g) => g.id)) + 1 : 0,
+    studentId,
+    subject,
+    grade: Number(grade),
+    weight: Number(weight),
     comment: comment || "",
-    improved: null,
+    createdAt: new Date().toISOString(),
   };
 
-  if (!grades[studentId]) grades[studentId] = [];
-  grades[studentId].push(newGrade);
+  db.grades.push(newGrade);
+
+  saveDatabase();
 
   res.status(201).json({
     success: true,
@@ -182,34 +113,38 @@ app.post("/api/students/:id/grades", (req, res) => {
 
 app.get("/api/students/:id/grades/:subject", (req, res) => {
   const studentId = Number(req.params.id);
-  if (!students.find((s) => s.id === studentId))
+
+  if (!db.students.find((s) => s.id === studentId)) {
     return res.status(404).json({ message: "Student not found" });
+  }
 
   const subjectKey = req.params.subject.toUpperCase();
-  if (!subjects[subjectKey]) {
+
+  if (!db.subjects[subjectKey]) {
     return res.status(400).json({ message: "Invalid subject name" });
   }
 
-  const subjectName = subjects[subjectKey];
-  const studentGrades = grades[studentId] || [];
+  const subjectName = db.subjects[subjectKey];
+
+  const studentGrades = db.grades[studentId] || [];
+
   const result = studentGrades.filter((g) => g.subject === subjectName);
 
   res.json({ result });
 });
 
-/*
-const keys = Object.keys(allSubjects); 
-Wynik: ["MATH", "POLISH", "ENGLISH", "BIOLOGY"]
-
-const values = Object.values(allSubjects); 
-Wynik: ["Matematyka", "Język polski", "Język angielski", "Biologia"]
-
-*/
-// * SUBJECS * //
 app.get("/api/subjects", (req, res) => {
-  res.json({ result: subjects });
+  res.json({ result: db.subjects });
 });
 
-app.listen(PORT, () => {
-  console.log(`Serwer działa pod adresem http://localhost:${PORT}`);
+app.get("/api/students/:id", (req, res) => {
+  const studentId = Number(req.params.id);
+
+  const result = db.students.find((s) => s.id === studentId);
+
+  if (!result) {
+    return res.status(404).json({ message: "Student not found" });
+  }
+
+  res.json({ result });
 });

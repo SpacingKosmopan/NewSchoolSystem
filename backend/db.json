@@ -1,0 +1,113 @@
+{
+  "subjects": {
+    "MATH": "Matematyka",
+    "POLISH": "Język polski",
+    "ENGLISH": "Język angielski",
+    "BIOLOGY": "Biologia"
+  },
+  "gradeTypes": {
+    "0": "aktywność",
+    "1": "inna",
+    "2": "kartkówka",
+    "3": "odpowiedź ustna",
+    "4": "przywidywana roczna",
+    "5": "przewidywana śródroczna",
+    "6": "roczna",
+    "7": "sprawdzian",
+    "8": "śródroczna",
+    "9": "zadanie",
+    "10": "zeszyt"
+  },
+  "classes": [
+    {
+      "id": 0,
+      "name": "1a",
+      "profile": "matematyczno-fizyczny",
+      "schoolYear": "2025/2026",
+      "tutor": "mgr Janusz Nosacz",
+      "students": [0, 1]
+    },
+    {
+      "id": 1,
+      "name": "1b",
+      "profile": "biologiczno-chemiczny",
+      "schoolYear": "2025/2026",
+      "tutor": "dr Anna Nowak",
+      "students": [2]
+    }
+  ],
+  "students": [
+    {
+      "id": 0,
+      "firstName": "Jan",
+      "lastName": "Kowalski",
+      "classId": 0,
+      "birthDate": "2010-05-14",
+      "contact": {
+        "email": "j.kowalski@szkola.pl",
+        "parentPhone": "+48 500 600 700"
+      }
+    },
+    {
+      "id": 1,
+      "firstName": "Agnieszka",
+      "lastName": "Jakaśtam",
+      "classId": 0,
+      "birthDate": "2010-06-10",
+      "contact": {
+        "email": "a.jjj@szkola.pl",
+        "parentPhone": "+48 200 500 700"
+      }
+    },
+    {
+      "id": 2,
+      "firstName": "Marzanna",
+      "lastName": "Utopiona",
+      "classId": 1,
+      "birthDate": "2010-01-09",
+      "contact": {
+        "email": "AAARGHHH@szkola.pl",
+        "parentPhone": "+48 888 555 707"
+      }
+    }
+  ],
+  "grades": [
+    {
+      "id": 0,
+      "studentId": 0,
+      "subject": "MATH",
+      "grade": 3,
+      "weight": 2,
+      "comment": "Sprawdzian z ułamków",
+      "createdAt": "2026-11-20T10:30:00.000Z",
+      "improvements": [
+        {
+          "grade": 4,
+          "date": "2026-11-25T10:00:00.000Z"
+        },
+        {
+          "grade": 5,
+          "date": "2026-12-01T10:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "studentId": 0,
+      "subject": "ENGLISH",
+      "grade": 4,
+      "weight": 1,
+      "comment": "Kartkówka słówka",
+      "createdAt": "2026-11-21T09:15:00.000Z"
+    },
+    {
+      "id": 2,
+      "studentId": 0,
+      "subject": "MATH",
+      "grade": 3,
+      "weight": 2,
+      "comment": "Sprawdzian z ułamków",
+      "createdAt": "2026-11-22T11:00:00.000Z"
+    }
+  ]
+}
