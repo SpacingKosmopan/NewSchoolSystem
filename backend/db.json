@@ -18,7 +18,7 @@
       "lastName": "Nosacz",
       "title": "mgr",
       "email": "j.nosacz@szkola.pl",
-      "schoolId": 0,
+      "schoolId": [0],
       "subjects": ["ASTRONOMY"]
     }
   ],

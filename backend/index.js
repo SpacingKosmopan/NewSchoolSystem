@@ -1,3 +1,5 @@
+// RUN: nodemon ./index.js
+
 const express = require("express");
 const cors = require("cors");
 
@@ -221,7 +223,7 @@ app.post("/api/classes/:id/lessons", (req, res) => {
     return res.status(404).json({ message: "Class not found" });
   }
 
-  if (!teacher || teacher.schoolId !== schoolClass.schoolId) {
+  if (!teacher || !teacher.schoolId.includes(schoolClass.schoolId)) {
     return res.status(400).json({ message: "Invalid teacher" });
   }
 
