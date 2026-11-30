@@ -1,41 +1,69 @@
 {
+  "schools": [
+    {
+      "id": 0,
+      "name": "Techikum Informatyczno-Astronomiczne",
+      "address": {
+        "city": "Kraków",
+        "street": "ul. Mikołaja Kopernika 68r"
+      },
+      "schoolYears": ["2026/2027"]
+    }
+  ],
+
+  "teachers": [
+    {
+      "id": 0,
+      "firstName": "Janusz",
+      "lastName": "Nosacz",
+      "title": "mgr",
+      "email": "j.nosacz@szkola.pl",
+      "schoolId": 0,
+      "subjects": ["ASTRONOMY"]
+    }
+  ],
+
   "subjects": {
     "MATH": "Matematyka",
     "POLISH": "Język polski",
     "ENGLISH": "Język angielski",
-    "BIOLOGY": "Biologia"
+    "BIOLOGY": "Biologia",
+    "ASTRONOMY": "Astronomia"
   },
+
   "gradeTypes": {
-    "0": "aktywność",
-    "1": "inna",
-    "2": "kartkówka",
-    "3": "odpowiedź ustna",
-    "4": "przywidywana roczna",
-    "5": "przewidywana śródroczna",
-    "6": "roczna",
-    "7": "sprawdzian",
-    "8": "śródroczna",
-    "9": "zadanie",
-    "10": "zeszyt"
+    "ACTIVITY": "Aktywność",
+    "OTHER": "Inna",
+    "QUIZ": "Kartkówka",
+    "ORAL": "Odpowiedź ustna",
+    "ANNUAL_PREDICTED": "Przewidywana roczna",
+    "SEMESTER_PREDICTED": "Przewidywana śródroczna",
+    "ANNUAL": "Roczna",
+    "TEST": "Sprawdzian",
+    "SEMESTER": "Śródroczna",
+    "HOMEWORK": "Zadanie",
+    "NOTEBOOK": "Zeszyt"
   },
+
   "classes": [
     {
       "id": 0,
+      "schoolId": 0,
       "name": "1a",
       "profile": "matematyczno-fizyczny",
-      "schoolYear": "2025/2026",
-      "tutor": "mgr Janusz Nosacz",
-      "students": [0, 1]
+      "schoolYear": "2026/2027",
+      "tutorId": 0
     },
     {
       "id": 1,
+      "schoolId": 0,
       "name": "1b",
-      "profile": "biologiczno-chemiczny",
-      "schoolYear": "2025/2026",
-      "tutor": "dr Anna Nowak",
-      "students": [2]
+      "profile": "informatyczny",
+      "schoolYear": "2026/2027",
+      "tutorId": 0
     }
   ],
+
   "students": [
     {
       "id": 0,
@@ -71,43 +99,86 @@
       }
     }
   ],
+
+  "lessons": [
+    {
+      "id": 0,
+      "classId": 0,
+      "teacherId": 0,
+      "subject": "ASTRONOMY",
+      "date": "2026-11-20",
+      "startTime": "08:00",
+      "endTime": "08:45",
+      "topic": "Równania liniowe",
+      "createdAt": "2026-11-20T07:55:00.000Z"
+    }
+  ],
+
+  "assessments": [
+    {
+      "id": 0,
+      "classId": 0,
+      "title": "Kartkówka - równania liniowe",
+      "type": "QUIZ",
+      "subject": "ASTRONOMY",
+      "weight": 2,
+      "description": "Kartkówka z rozwiązywania równań",
+      "createdAt": "2026-11-20T08:30:00.000Z"
+    }
+  ],
+
+  "assignments": [
+    {
+      "id": 0,
+      "classId": 0,
+      "title": "Kartkówka - równania liniowe",
+      "subject": "ASTRONOMY",
+      "type": "QUIZ",
+      "short": "k1",
+      "weight": 1,
+      "color": "#d22"
+    }
+  ],
+
   "grades": [
     {
       "id": 0,
       "studentId": 0,
-      "subject": "MATH",
-      "grade": 3,
-      "weight": 2,
-      "comment": "Sprawdzian z ułamków",
-      "createdAt": "2026-11-20T10:30:00.000Z",
+      "assignmentId": 0,
+      "value": 3,
+      "comment": "Błędy rachunkowe",
+      "createdAt": "2026-11-20T08:35:00.000Z",
       "improvements": [
         {
-          "grade": 4,
+          "value": 4,
           "date": "2026-11-25T10:00:00.000Z"
         },
         {
-          "grade": 5,
+          "value": 5,
           "date": "2026-12-01T10:00:00.000Z"
         }
       ]
-    },
+    }
+  ],
+
+  "attendanceStatuses": {
+    "PRESENT": "ob",
+    "ABSENT": "nb",
+    "EXCUSED": "zw",
+    "EARLY": "zk",
+    "LATE": "sp"
+  },
+
+  "attendance": [
     {
-      "id": 1,
-      "studentId": 0,
-      "subject": "ENGLISH",
-      "grade": 4,
-      "weight": 1,
-      "comment": "Kartkówka słówka",
-      "createdAt": "2026-11-21T09:15:00.000Z"
-    },
-    {
-      "id": 2,
-      "studentId": 0,
-      "subject": "MATH",
-      "grade": 3,
-      "weight": 2,
-      "comment": "Sprawdzian z ułamków",
-      "createdAt": "2026-11-22T11:00:00.000Z"
+      "id": 0,
+      "lessonId": 0,
+      "statuses": [
+        {
+          "studentId": 0,
+          "status": "PRESENT"
+        }
+      ]
     }
   ]
 }
