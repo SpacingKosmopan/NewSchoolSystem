@@ -40,7 +40,7 @@ body {
 
 .journal-body {
   background-color: #ffffff;
-  padding: 0 20px;
+  padding: 10px 20px;
   display: flex;
   flex-direction: column;
 }
@@ -75,6 +75,17 @@ body {
 
 .go-to-icon-link:hover {
   cursor: pointer;
+}
+
+/* * BREADCRUMBS * */
+#breadcrumbs,
+#breadcrumbs a {
+  color: #666;
+  text-decoration: none;
+}
+
+#breadcrumbs .bi-chevron-right {
+  font-size: 0.8rem;
 }
 
 /* * GRADES * */
