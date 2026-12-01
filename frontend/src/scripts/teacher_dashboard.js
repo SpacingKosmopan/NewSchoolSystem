@@ -27,6 +27,7 @@ export function renderDashboard(teacherId) {
 
   let schoolId = parseInt(params.get("schoolId"));
   let classId = parseInt(params.get("classId"));
+  let subject = params.get("subject");
 
   switch (page) {
     case "schools":
@@ -39,7 +40,9 @@ export function renderDashboard(teacherId) {
       break;
     case "journal":
       console.log("Viewing class journal");
-      renderJournal(body, teacherId, schoolId, classId);
+      if (subject === "")
+        renderJournal(body, teacherId, schoolId, classId, subject);
+      else renderJournal(body, teacherId, schoolId, classId, subject);
       break;
     default:
       renderDashboardPanel(body);
@@ -145,6 +148,17 @@ async function renderClasses(body, teacherId, schoolId) {
 
     const school = await response.json();
 
+    const subjectsResponse = await fetch(`${API_URL}/api/subjects`);
+
+    if (!subjectsResponse.ok) {
+      throw new Error("Nie udało się pobrać informacji o przedmiotach.");
+    }
+
+    const subjectsJson = await subjectsResponse.json();
+    const subjects = subjectsJson.result;
+
+    console.log(subjects);
+
     setBreadCrumbs([
       {
         name: "Szkoły",
@@ -163,14 +177,28 @@ async function renderClasses(body, teacherId, schoolId) {
       const schoolContainer = document.createElement("div");
       schoolContainer.className = "schools-list-element";
       schoolContainer.innerHTML = `
-        <h3>Klasa: ${c.name || "-"}</h3>
-        <p>profil ${c.profile || "-"}</p>
-        <div>
+        <div style="display: flex; flex-direction: row; gap: 30px;">
+          <h3>Klasa: ${c.name || "-"}</h3>
+          <p>profil ${c.profile || "-"}</p>
           <a 
             class="go-to-icon-link" 
             href=".?page=journal&schoolId=${schoolId}&classId=${c.id}">
               <i class="bi bi-arrow-right-square-fill"></i>
           </a>
+        </div>
+
+        <div>
+          ${c.subjects
+            .map(
+              (item) =>
+                `<a 
+                href=".?page=journal&schoolId=${schoolId}&classId=${c.id}&subject=${item.subject}"
+                >
+                ${subjects[item.subject] || item.subject}
+              </a>
+              `,
+            )
+            .join("")}
         </div>
       `;
       body.appendChild(schoolContainer);
@@ -192,24 +220,10 @@ async function getTeacherSchoolClasses(teacherId, schoolId) {
   return result.result;
 }
 
-async function renderJournal(body, teacherId, schoolId, classId) {
+async function renderJournal(body, teacherId, schoolId, classId, subject) {
   try {
-    const [schoolResponse, classes] = await Promise.all([
-      fetch(`${API_URL}/api/schools/${schoolId}`),
-      getTeacherSchoolClasses(teacherId, schoolId),
-    ]);
-
-    if (!schoolResponse.ok) {
-      throw new Error("Nie udało się pobrać szkoły.");
-    }
-
-    const school = await schoolResponse.json();
-
-    const selectedClass = classes.find((c) => String(c.id) === String(classId));
-
-    if (!selectedClass) {
-      throw new Error("Nie znaleziono klasy.");
-    }
+    const data = await getClassStudentsSubjectInfo(schoolId, classId, subject);
+    console.log(data);
 
     setBreadCrumbs([
       {
@@ -217,11 +231,11 @@ async function renderJournal(body, teacherId, schoolId, classId) {
         href: ".?page=schools",
       },
       {
-        name: school.result.name,
+        name: data.school.name,
         href: `.?page=classes&schoolId=${schoolId}`,
       },
       {
-        name: selectedClass.name,
+        name: data.class.name,
       },
     ]);
 
@@ -229,4 +243,18 @@ async function renderJournal(body, teacherId, schoolId, classId) {
   } catch (error) {
     console.error(error);
   }
+}
+
+async function getClassStudentsSubjectInfo(schoolId, classId, subject) {
+  const response = await fetch(
+    `http://localhost:3000/api/schools/${schoolId}/classes/${classId}/subjects/${subject}/full`,
+  );
+
+  if (!response.ok) {
+    throw new Error(`API Error: ${response.status}`);
+  }
+
+  const data = await response.json();
+
+  return data.result;
 }

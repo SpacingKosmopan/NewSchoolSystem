@@ -52,7 +52,8 @@
       "name": "1a",
       "profile": "matematyczno-fizyczny",
       "schoolYear": "2026/2027",
-      "tutorId": 0
+      "tutorId": 0,
+      "subjects": [{ "subject": "ASTRONOMY", "teacherId": 0 }]
     },
     {
       "id": 1,
@@ -60,7 +61,8 @@
       "name": "1b",
       "profile": "informatyczny",
       "schoolYear": "2026/2027",
-      "tutorId": 0
+      "tutorId": 0,
+      "subjects": [{ "subject": "ASTRONOMY", "teacherId": 0 }]
     }
   ],
 
