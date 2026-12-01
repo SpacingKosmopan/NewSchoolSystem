@@ -265,7 +265,8 @@ app.get("/api/classes/:id/students", (req, res) => {
               "type": "QUIZ",
               "short": "k1",
               "weight": 1,
-              "color": "#d22"
+              "color": "#d22",
+              "semester": 1,
             }
           }
         ]

@@ -239,10 +239,99 @@ async function renderJournal(body, teacherId, schoolId, classId, subject) {
       },
     ]);
 
+    // * RENDER * //
+    const gradesTableContainer = renderGradesTable(data.students);
+
     body.innerHTML = "Dziennik klasy";
+
+    body.appendChild(gradesTableContainer);
   } catch (error) {
     console.error(error);
   }
+}
+
+function renderGradesTable(students) {
+  const container = document.createElement("div");
+  const table = document.createElement("table");
+
+  table.innerHTML = `
+    <thead>
+      <tr>
+        <th>+</th>
+        <th>Nr</th>
+        <th>Nazwisko i imię</th>
+        <th>+</th>
+        <th>Okres 1</th>
+        <th>Podsumowanie</th>
+        <th>Okres 2</th>
+        <th>Podsumowanie</th>
+        <th>Średnia roczna</th>
+      </tr>
+    </thead>
+  `;
+
+  const tableBody = document.createElement("tbody");
+
+  students.forEach((student, index) => {
+    tableBody.appendChild(renderStudentRow(student, index));
+  });
+
+  table.appendChild(tableBody);
+  container.appendChild(table);
+
+  return container;
+}
+
+function renderStudentRow(student, index) {
+  const row = document.createElement("tr");
+
+  const semester1Grades = getSemesterGrades(student.grades, 1);
+  const semester2Grades = getSemesterGrades(student.grades, 2);
+
+  const semester1Average = calculateAverage(semester1Grades);
+  const semester2Average = calculateAverage(semester2Grades);
+
+  const yearAverage = calculateAverage([
+    ...semester1Grades,
+    ...semester2Grades,
+  ]);
+
+  row.innerHTML = `
+    <td>+</td>
+    <td>${index + 1}</td>
+    <td>${student.lastName} ${student.firstName}</td>
+    <td>+</td>
+    <td>${renderGrades(semester1Grades)}</td>
+    <td>${formatAverage(semester1Average)}</td>
+    <td>${renderGrades(semester2Grades)}</td>
+    <td>${formatAverage(semester2Average)}</td>
+    <td>${formatAverage(yearAverage)}</td>
+  `;
+
+  return row;
+}
+
+function getSemesterGrades(grades, semester) {
+  return grades.filter((grade) => grade.assignment?.semester === semester);
+}
+
+//TODO: WEIGHT
+function calculateAverage(grades) {
+  if (grades.length === 0) return null;
+
+  const sum = grades.reduce((total, grade) => total + Number(grade.value), 0);
+
+  return sum / grades.length;
+}
+
+function renderGrades(grades) {
+  return grades.map((grade) => grade.value).join(", ");
+}
+
+function formatAverage(average) {
+  if (average === null) return "—";
+
+  return average.toFixed(2);
 }
 
 async function getClassStudentsSubjectInfo(schoolId, classId, subject) {
