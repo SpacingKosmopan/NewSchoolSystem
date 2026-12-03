@@ -343,19 +343,30 @@ function renderGrades(grades) {
   return grades
     .map((grade) => {
       if (!grade.improvements || grade.improvements.length === 0) {
-        return `<div class="single-grade" data-grade-id="${grade.id}">${grade.value}</div>`;
+        return renderSingleGrade(grade);
       }
 
       const improvementsHtml = grade.improvements
-        .map(
-          (improvement, index) =>
-            `<div class="single-grade" data-grade-id="${grade.id}" data-improvement-id="${index}">${improvement.value}</div>`,
-        )
+        .map((improvement, index) => renderSingleGrade(improvement, index))
         .join("");
 
-      return `[<div class="single-grade" data-grade-id="${grade.id}">${grade.value}</div>${improvementsHtml}]`;
+      return ` [ ` + renderSingleGrade(grade) + `${improvementsHtml} ] `;
     })
     .join("");
+}
+
+function renderSingleGrade(grade, improvementId = null) {
+  return (
+    `<div 
+      class="single-grade grade-item"
+      data-grade-id="${grade.id}"
+      data-toolbox
+      data-date="${grade.createdAt}"
+      data-weight="${grade?.assignment?.weight || grade?.weight || "-"}"
+      data-comment="${grade.comment}"` +
+    (improvementId !== null ? ` data-improvement-id="${improvementId}" ` : ``) +
+    `>${grade.value}</div>`
+  );
 }
 
 function formatAverage(average) {

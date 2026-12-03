@@ -154,11 +154,15 @@
       "improvements": [
         {
           "value": 4,
-          "date": "2026-11-25T10:00:00.000Z"
+          "createdAt": "2026-11-25T10:00:00.000Z",
+          "comment": "no comment",
+          "weight": 2
         },
         {
           "value": 5,
-          "date": "2026-12-01T10:00:00.000Z"
+          "createdAt": "2026-12-01T10:00:00.000Z",
+          "comment": "-",
+          "weight": 3
         }
       ]
     },

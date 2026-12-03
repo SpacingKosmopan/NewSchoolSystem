@@ -1,0 +1,65 @@
+.hover-card {
+  position: fixed;
+  top: 0;
+  left: 0;
+
+  width: 280px;
+  box-sizing: border-box;
+
+  background-color: antiquewhite;
+  padding: 5px;
+  border-radius: 5px;
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  transform: translateY(5px);
+
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    visibility 0.18s;
+
+  z-index: 99999;
+}
+
+.hover-card.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+
+  transform: translateY(0);
+}
+
+.hover-card__details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.hover-card__details div,
+.hover-card__comment {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hover-card span {
+  color: #9296a2;
+  font-size: 11px;
+}
+
+.hover-card strong {
+  font-size: 13px;
+}
+
+.hover-card__comment {
+  padding-top: 4px;
+}
+
+.hover-card__comment p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1;
+}
