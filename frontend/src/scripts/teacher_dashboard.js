@@ -279,6 +279,21 @@ function renderGradesTable(students) {
   table.appendChild(tableBody);
   container.appendChild(table);
 
+  container.addEventListener("click", (event) => {
+    const gradeElement = event.target.closest(".single-grade");
+
+    if (!gradeElement || !container.contains(gradeElement)) {
+      return;
+    }
+
+    const gradeId = gradeElement.dataset.gradeId;
+    const improvementId = gradeElement.dataset.improvementId;
+
+    console.log(
+      `Kliknięto ocenę: ${gradeElement.textContent} - #${gradeId} - improvement #${improvementId || "none"}`,
+    );
+  });
+
   return container;
 }
 
@@ -328,17 +343,17 @@ function renderGrades(grades) {
   return grades
     .map((grade) => {
       if (!grade.improvements || grade.improvements.length === 0) {
-        return `<div class="single-grade">${grade.value}</div>`;
+        return `<div class="single-grade" data-grade-id="${grade.id}">${grade.value}</div>`;
       }
 
       const improvementsHtml = grade.improvements
         .map(
-          (improvement) =>
-            `<div class="single-grade">${improvement.value}</div>`,
+          (improvement, index) =>
+            `<div class="single-grade" data-grade-id="${grade.id}" data-improvement-id="${index}">${improvement.value}</div>`,
         )
         .join("");
 
-      return `[<div class="single-grade">${grade.value}</div>${improvementsHtml}]`;
+      return `[<div class="single-grade" data-grade-id="${grade.id}">${grade.value}</div>${improvementsHtml}]`;
     })
     .join("");
 }
