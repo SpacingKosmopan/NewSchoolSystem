@@ -161,6 +161,15 @@
           "date": "2026-12-01T10:00:00.000Z"
         }
       ]
+    },
+    {
+      "id": 1,
+      "studentId": 0,
+      "assignmentId": 0,
+      "value": 5,
+      "comment": "Błędy rachunkowe",
+      "createdAt": "2026-11-20T08:35:00.000Z",
+      "improvements": []
     }
   ],
 

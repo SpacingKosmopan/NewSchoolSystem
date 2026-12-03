@@ -325,7 +325,22 @@ function calculateAverage(grades) {
 }
 
 function renderGrades(grades) {
-  return grades.map((grade) => grade.value).join(", ");
+  return grades
+    .map((grade) => {
+      if (!grade.improvements || grade.improvements.length === 0) {
+        return `<div class="single-grade">${grade.value}</div>`;
+      }
+
+      const improvementsHtml = grade.improvements
+        .map(
+          (improvement) =>
+            `<div class="single-grade">${improvement.value}</div>`,
+        )
+        .join("");
+
+      return `[<div class="single-grade">${grade.value}</div>${improvementsHtml}]`;
+    })
+    .join("");
 }
 
 function formatAverage(average) {
