@@ -1,6 +1,4 @@
-# Schemat bazy danych — system szkolny
-
-Proponowany model relacyjny dla danych wejściowych. Dialekt SQL: **PostgreSQL**.
+# Schemat bazy danych
 
 ```mermaid
 classDiagram
