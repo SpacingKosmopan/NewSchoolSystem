@@ -69,7 +69,6 @@ classDiagram
             string title
             gradeTypes type
             subjects subject
-            number weight
             string description
             string createdAt
         }

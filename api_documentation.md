@@ -207,32 +207,30 @@ W kodzie serwer zachowuje `id`, `classId`, `teacherId` i `createdAt` z istnieją
 }
 ```
 
-## **4. Sprawdziany i inne formy oceniania (**`assessments`**)**
+## **4. Wydarzenia w terminarzu (**`assessments`**)**
 
-| Metoda i endpoint                   | Co przyjmuje                                                      | Co zwraca                                                                                            |
-| ----------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `GET /api/classes/:id/assessments`  | `Path: id` - ID klasy (`number`)                                  | `200`: `{ result: Assessment[] }`; `404`: klasa nie istnieje                                         |
-| `POST /api/classes/:id/assessments` | `Path: id` - ID klasy; `Body`: dane sprawdzianu / formy oceniania | `201`: `{ success: true, result: Assessment }`; `400`: nieprawidłowe dane; `404`: klasa nie istnieje |
+| Metoda i endpoint                   | Co przyjmuje                                   | Co zwraca                                                                                            |
+| ----------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `GET /api/classes/:id/assessments`  | `Path: id` - ID klasy (`number`)               | `200`: `{ result: Assessment[] }`; `404`: klasa nie istnieje                                         |
+| `POST /api/classes/:id/assessments` | `Path: id` - ID klasy; `Body`: dane wydarzenia | `201`: `{ success: true, result: Assessment }`; `400`: nieprawidłowe dane; `404`: klasa nie istnieje |
 
-### **POST - tworzenie sprawdzianu**
+### **POST - tworzenie wydarzenia**
 
 ```javascript
 {
   "title": "Kartkówka - równania liniowe",
   "type": "QUIZ",
   "subject": "ASTRONOMY",
-  "weight": 2,
   "description": "Kartkówka z rozwiązywania równań"
 }
 ```
 
-| Pole          | Typ      | Wymagane | Opis                                  |
-| ------------- | -------- | -------- | ------------------------------------- |
-| `title`       | `string` | Tak      | Nazwa sprawdzianu lub formy oceniania |
-| `type`        | `string` | Tak      | Kod typu z `gradeTypes`               |
-| `subject`     | `string` | Tak      | Kod przedmiotu z `subjects`           |
-| `weight`      | `number` | Tak      | Dodatnia liczba całkowita             |
-| `description` | `string` | Nie      | Opis; domyślnie pusty tekst           |
+| Pole          | Typ      | Wymagane | Opis                        |
+| ------------- | -------- | -------- | --------------------------- |
+| `title`       | `string` | Tak      | Nazwa wydarzenia            |
+| `type`        | `string` | Tak      | Kod typu z `gradeTypes`     |
+| `subject`     | `string` | Tak      | Kod przedmiotu z `subjects` |
+| `description` | `string` | Nie      | Opis; domyślnie pusty tekst |
 
 Odpowiedź zawiera utworzony obiekt `Assessment`:
 
@@ -245,21 +243,20 @@ Odpowiedź zawiera utworzony obiekt `Assessment`:
     "title": "Kartkówka - równania liniowe",
     "type": "QUIZ",
     "subject": "ASTRONOMY",
-    "weight": 2,
     "description": "Kartkówka z rozwiązywania równań",
     "createdAt": "2026-11-20T08:30:00.000Z"
   }
 }
 ```
 
-## **5. Zadania (**`assignments`**)**
+## **5. Tematy ocen (**`assignments`**)**
 
-| Metoda i endpoint                   | Co przyjmuje                                | Co zwraca                                                                                                                              |
-| ----------------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/classes/:id/assignments`  | `Path: id` - ID klasy (`number`)            | `200`: `{ result: Assignment[] }`; `404`: klasa nie istnieje                                                                           |
-| `POST /api/classes/:id/assignments` | `Path: id` - ID klasy; `Body`: dane zadania | `201`: `{ success: true, result: Assignment }`; `400`: nieprawidłowe dane; `404`: klasa nie istnieje; `409`: powtórzona nazwa skrócona |
+| Metoda i endpoint                   | Co przyjmuje                               | Co zwraca                                                                                                                              |
+| ----------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/classes/:id/assignments`  | `Path: id` - ID klasy (`number`)           | `200`: `{ result: Assignment[] }`; `404`: klasa nie istnieje                                                                           |
+| `POST /api/classes/:id/assignments` | `Path: id` - ID klasy; `Body`: dane tematu | `201`: `{ success: true, result: Assignment }`; `400`: nieprawidłowe dane; `404`: klasa nie istnieje; `409`: powtórzona nazwa skrócona |
 
-### **POST - tworzenie zadania**
+### **POST - tworzenie tematu**
 
 ```javascript
 {
@@ -268,18 +265,18 @@ Odpowiedź zawiera utworzony obiekt `Assessment`:
   "type": "QUIZ",
   "short": "k1",
   "weight": 1,
-  "color": "#d22"
+  "color": "#dd2222"
 }
 ```
 
-| Pole      | Typ      | Opis                              |
-| --------- | -------- | --------------------------------- |
-| `title`   | `string` | Pełna nazwa zadania               |
-| `subject` | `string` | Kod przedmiotu                    |
-| `type`    | `string` | Kod typu z `gradeTypes`           |
-| `short`   | `string` | Krótka nazwa zadania              |
-| `weight`  | `number` | Dodatnia liczba całkowita         |
-| `color`   | `string` | Kolor w formacie HEX, np. `#d22`? |
+| Pole      | Typ      | Opis                                |
+| --------- | -------- | ----------------------------------- |
+| `title`   | `string` | Pełna nazwa zadania                 |
+| `subject` | `string` | Kod przedmiotu                      |
+| `type`    | `string` | Kod typu z `gradeTypes`             |
+| `short`   | `string` | Krótka nazwa zadania                |
+| `weight`  | `number` | Dodatnia liczba całkowita           |
+| `color`   | `string` | Kolor w formacie HEX, np. `#dd2222` |
 
 **Uwaga - korekta formatu:** kod wymaga dokładnie sześciu znaków szesnastkowych po `#`, więc prawidłowy przykład to `#dd2222`, a nie `#d22`.
 
