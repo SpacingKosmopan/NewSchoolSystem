@@ -88,34 +88,62 @@
       <div class="modal-box">
         <h3 id="modalTitle">Dodaj temat oceny</h3>
         <form id="gradeTopicForm">
-          <input type="hidden" id="studentIdInput" />
+          <div class="form-group">
+            <label for="titleInput">Tytuł</label>
+            <input type="text" name="titleInput" id="titleInput" required />
+          </div>
 
           <div class="form-group">
-            <label for="gradeInput">Ocena</label>
-            <select name="gradeInput" id="gradeInput" required></select>
+            <label for="aliasInput">Skrót (maks 5 znaków)</label>
+            <input
+              type="text"
+              name="aliasInput"
+              id="aliasInput"
+              maxlength="5"
+              required
+            />
           </div>
 
           <div class="form-group">
             <label for="subjectInput">Przedmiot</label>
-            <select name="subjectInput" id="subjectInput" required></select>
-          </div>
-
-          <div class="form-group">
-            <label for="weightInput">Waga oceny</label>
-            <select id="weightInput">
-              <option value="1">1 (odpowiedź)</option>
-              <option value="2">2 (karta pracy)</option>
-              <option value="3">3 (kartkówka)</option>
-              <option value="5">5 (sprawdzian)</option>
+            <select name="subjectInput" id="subjectInput" required>
+              <option value="">
+                TODO: przy starcie - wczytaj listę przedmiotów klasa-nauczyciel
+              </option>
             </select>
           </div>
 
           <div class="form-group">
-            <label for="commentInput">Komentarz</label>
+            <label for="categoryInput">Kategoria</label>
+            <select name="categoryInput" id="categoryInput" required>
+              <option value="">
+                TODO: przy starcie - wczytaj listę kategorii ocen
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="weightInput">Waga</label>
             <input
-              type="text"
-              id="commentInput"
-              placeholder="np. Aktywność na lekcji"
+              type="number"
+              name="weightInput"
+              id="weightInput"
+              min="1"
+              max="10"
+              value="1"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="colorInput">Kolor</label>
+            <input
+              type="color"
+              name="colorInput"
+              id="colorInput"
+              value="#ffffff"
+              style="padding: 0"
+              required
             />
           </div>
 
