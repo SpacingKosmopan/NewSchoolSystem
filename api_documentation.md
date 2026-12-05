@@ -207,7 +207,7 @@ W kodzie serwer zachowuje `id`, `classId`, `teacherId` i `createdAt` z istnieją
 }
 ```
 
-## **5. Sprawdziany i inne formy oceniania (**`assessments`**)**
+## **4. Sprawdziany i inne formy oceniania (**`assessments`**)**
 
 | Metoda i endpoint                   | Co przyjmuje                                                      | Co zwraca                                                                                            |
 | ----------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -252,7 +252,7 @@ Odpowiedź zawiera utworzony obiekt `Assessment`:
 }
 ```
 
-## **6. Zadania (**`assignments`**)**
+## **5. Zadania (**`assignments`**)**
 
 | Metoda i endpoint                   | Co przyjmuje                                | Co zwraca                                                                                                                              |
 | ----------------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -301,7 +301,7 @@ Odpowiedź `201`:
 }
 ```
 
-## **7. Oceny (**`grades`**)**
+## **6. Oceny (**`grades`**)**
 
 | Metoda i endpoint                  | Co przyjmuje                                                       | Co zwraca                                                                                                           |
 | ---------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
@@ -409,7 +409,7 @@ Nie wymaga `Request Body`. Po usunięciu zwraca:
 }
 ```
 
-## **8. Frekwencja (**`attendance`**)**
+## **7. Frekwencja (**`attendance`**)**
 
 | Metoda i endpoint                 | Co przyjmuje                                               | Co zwraca                                                                                             |
 | --------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -487,7 +487,7 @@ Jeżeli nie ma jeszcze rekordu frekwencji, `GET` zwróci pusty obiekt frekwencji
 }
 ```
 
-## **9. Pobieranie pełnych danych klasy dla wybranego przedmiotu**
+## **8. Pobieranie pełnych danych klasy dla wybranego przedmiotu**
 
 | Element      | Opis                                                                                                              |
 | ------------ | ----------------------------------------------------------------------------------------------------------------- |
