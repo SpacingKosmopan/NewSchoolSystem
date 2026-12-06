@@ -409,11 +409,11 @@ async function getClassStudentsSubjectInfo(schoolId, classId, subject) {
 
 /* * GRADING * */
 
-window.addGradeTopic = async (subject) => {
-  const form = document.getElementById("gradeTopicForm");
+window.addAssignment = async (subject) => {
+  const form = document.getElementById("assignmentForm");
   form.reset();
   form.elements["subjectInput"].value = subject;
-  openModal("gradeTopicModal");
+  openModal("assignmentModal");
 };
 
 window.openGradeModal = async (subject, classId) => {
@@ -438,7 +438,7 @@ window.openGradeModal = async (subject, classId) => {
   form.elements["subjectInput"].value = subject;
 
   assignments.result?.forEach((assignment) => {
-    form.elements["gradeTopicInput"].insertAdjacentHTML(
+    form.elements["assignmentInput"].insertAdjacentHTML(
       "beforeend",
       `<option 
         value="${assignment.id}">

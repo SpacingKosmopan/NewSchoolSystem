@@ -77,17 +77,17 @@
           </div>
 
           <div class="form-group">
-            <label for="gradeTopicInput"
+            <label for="assignmentInput"
               >Temat
               <!--TODO: auto subject -->
               <button
-                id="add-grade-topic-btn"
-                onclick="addGradeTopic('Astronomia')"
+                id="add-assignment-btn"
+                onclick="addAssignment('Astronomia')"
               >
                 +
               </button></label
             >
-            <select id="gradeTopicInput" name="gradeTopicInput"></select>
+            <select id="assignmentInput" name="assignmentInput"></select>
           </div>
 
           <!-- UI only -->
@@ -117,12 +117,12 @@
       </div>
     </div>
 
-    <!-- GRADE TOPIC MODAL -->
-    <div class="modal-overlay" id="gradeTopicModal">
+    <!-- GRADE TOPIC - ASSIGNMENT MODAL -->
+    <div class="modal-overlay" id="assignmentModal">
       <div class="modal-box">
         <h3 id="modalTitle">Dodaj temat oceny</h3>
 
-        <form id="gradeTopicForm" method="post">
+        <form id="assignmentForm" method="post">
           <div class="form-group">
             <label for="titleInput">Tytuł</label>
             <input type="text" name="titleInput" id="titleInput" required />
@@ -190,7 +190,7 @@
             <button
               type="button"
               class="btn-cancel"
-              onclick="closeModal('gradeTopicModal')"
+              onclick="closeModal('assignmentModal')"
             >
               Anuluj
             </button>
@@ -229,7 +229,7 @@
       if (loggedTeacherId != null) renderDashboard(loggedTeacherId);
 
       document
-        .querySelector("#gradeTopicForm")
+        .querySelector("#assignmentForm")
         .addEventListener("submit", (e) => {
           e.preventDefault();
         });
