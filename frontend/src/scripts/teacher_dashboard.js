@@ -324,7 +324,7 @@ function renderStudentRow(student, index) {
   row.innerHTML = `
     <td>${index + 1}</td>
     <td>${student.lastName} ${student.firstName}</td>
-    <td title="Dodaj pojedynczą ocenę - okres 1">+</td>
+    <td title="Dodaj pojedynczą ocenę - okres 1"><button onclick="openGradeModal('Astronomia', ${student.classId})">+</button></td>
     <td>${renderGrades(semester1Grades)}</td>
     <td>${formatAverage(semester1Average)}</td>
     <td title="Dodaj pojedynczą ocenę - okres 2">+</td>
@@ -401,17 +401,44 @@ async function getClassStudentsSubjectInfo(schoolId, classId, subject) {
 
 /* * GRADING * */
 
-window.addGradeTopic = (subject) => {
+window.addGradeTopic = async (subject) => {
   const form = document.getElementById("gradeTopicForm");
   form.reset();
   form.elements["subjectInput"].value = subject;
   openModal("gradeTopicModal");
 };
 
-window.openGradeModal = (subject) => {
+window.openGradeModal = async (subject, classId) => {
+  /// get grade topics
+
+  const response = await fetch(
+    `http://localhost:3000/api/classes/${classId}/assignments`,
+  );
+
+  if (!response.ok) {
+    throw new Error(`API Error: ${response.status}`);
+  }
+
+  const assignments = await response.json();
+
+  console.log(assignments);
+
+  ///
+
   const form = document.getElementById("gradeForm");
   form.reset();
   form.elements["subjectInput"].value = subject;
+
+  assignments.result?.forEach((assignment) => {
+    form.elements["gradeTopicInput"].insertAdjacentHTML(
+      "beforeend",
+      `<option 
+        value="${assignment.id}">
+          ${assignment.type}: ${assignment.title} - waga ${assignment.weight} - okres ${assignment.semester}
+        </option>`,
+    );
+  });
+
   openModal("gradeModal");
 };
 
@@ -421,8 +448,6 @@ window.openModal = (modalId) => {
 window.closeModal = (modalId) => {
   document.getElementById(modalId).style.display = "none";
 };
-
-openGradeModal("Astronomia");
 
 function addMultipleGrades() {}
 function addSingleGrade() {}
