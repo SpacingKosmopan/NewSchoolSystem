@@ -257,12 +257,14 @@ function renderGradesTable(students) {
   table.innerHTML = `
     <thead>
       <tr>
-        <th>+</th>
         <th>Nr</th>
         <th>Nazwisko i imię</th>
-        <th>+</th>
+        <th title="Dodaj oceny seryjnie - okres 1">
+          <button class="add-grade-btn" data-grade-add-type="multiple" data-semester="1">+</button>
+        </th>
         <th>Okres 1</th>
         <th>Podsumowanie</th>
+        <th title="Dodaj oceny seryjnie - okres 2">+</th>
         <th>Okres 2</th>
         <th>Podsumowanie</th>
         <th>Średnia roczna</th>
@@ -282,16 +284,24 @@ function renderGradesTable(students) {
   container.addEventListener("click", (event) => {
     const gradeElement = event.target.closest(".single-grade");
 
-    if (!gradeElement || !container.contains(gradeElement)) {
-      return;
+    if (gradeElement && container.contains(gradeElement)) {
+      const gradeId = gradeElement.dataset.gradeId;
+      const improvementId = gradeElement.dataset.improvementId;
+
+      console.log(
+        `Kliknięto ocenę: ${gradeElement.textContent} - #${gradeId} - improvement #${improvementId || "none"}`,
+      );
     }
 
-    const gradeId = gradeElement.dataset.gradeId;
-    const improvementId = gradeElement.dataset.improvementId;
+    ///
 
-    console.log(
-      `Kliknięto ocenę: ${gradeElement.textContent} - #${gradeId} - improvement #${improvementId || "none"}`,
-    );
+    const addGradeBtn = event.target.closest(".add-grade-btn");
+    if (addGradeBtn && container.contains(addGradeBtn)) {
+      const addType = addGradeBtn.dataset.gradeAddType; // "multiple" | "single"
+      const semester = addGradeBtn.dataset.semester;
+
+      console.log(`Dodaj ocenę: typ=${addType}, okres=${semester}`);
+    }
   });
 
   return container;
@@ -312,12 +322,12 @@ function renderStudentRow(student, index) {
   ]);
 
   row.innerHTML = `
-    <td>+</td>
     <td>${index + 1}</td>
     <td>${student.lastName} ${student.firstName}</td>
-    <td>+</td>
+    <td title="Dodaj pojedynczą ocenę - okres 1">+</td>
     <td>${renderGrades(semester1Grades)}</td>
     <td>${formatAverage(semester1Average)}</td>
+    <td title="Dodaj pojedynczą ocenę - okres 2">+</td>
     <td>${renderGrades(semester2Grades)}</td>
     <td>${formatAverage(semester2Average)}</td>
     <td>${formatAverage(yearAverage)}</td>
@@ -388,3 +398,31 @@ async function getClassStudentsSubjectInfo(schoolId, classId, subject) {
 
   return data.result;
 }
+
+/* * GRADING * */
+
+window.addGradeTopic = (subject) => {
+  const form = document.getElementById("gradeTopicForm");
+  form.reset();
+  form.elements["subjectInput"].value = subject;
+  openModal("gradeTopicModal");
+};
+
+window.openGradeModal = (subject) => {
+  const form = document.getElementById("gradeForm");
+  form.reset();
+  form.elements["subjectInput"].value = subject;
+  openModal("gradeModal");
+};
+
+window.openModal = (modalId) => {
+  document.getElementById(modalId).style.display = "flex";
+};
+window.closeModal = (modalId) => {
+  document.getElementById(modalId).style.display = "none";
+};
+
+openGradeModal("Astronomia");
+
+function addMultipleGrades() {}
+function addSingleGrade() {}
