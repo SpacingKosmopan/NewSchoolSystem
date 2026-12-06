@@ -357,7 +357,12 @@ function renderGrades(grades) {
       }
 
       const improvementsHtml = grade.improvements
-        .map((improvement, index) => renderSingleGrade(improvement, index))
+        .map((improvement, index) =>
+          renderSingleGrade(
+            { ...improvement, assignment: grade.assignment },
+            index,
+          ),
+        )
         .join("");
 
       return ` [ ` + renderSingleGrade(grade) + `${improvementsHtml} ] `;
@@ -366,6 +371,7 @@ function renderGrades(grades) {
 }
 
 function renderSingleGrade(grade, improvementId = null) {
+  console.log({ grade });
   return (
     `<div 
       class="single-grade grade-item"
@@ -373,6 +379,8 @@ function renderSingleGrade(grade, improvementId = null) {
       data-toolbox
       data-date="${grade.createdAt}"
       data-weight="${grade?.assignment?.weight || grade?.weight || "-"}"
+      data-assignment="${grade?.assignment?.title || "-"}"
+      data-type="${grade?.assignment?.type || "-"}"
       data-comment="${grade.comment}"` +
     (improvementId !== null ? ` data-improvement-id="${improvementId}" ` : ``) +
     `>${grade.value}</div>`

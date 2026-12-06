@@ -7,6 +7,8 @@ const fields = {
   date: card.querySelector('[data-field="date"]'),
   weight: card.querySelector('[data-field="weight"]'),
   comment: card.querySelector('[data-field="comment"]'),
+  assignment: card.querySelector('[data-field="assignment"]'),
+  type: card.querySelector('[data-field="type"]'),
 };
 
 function formatDate(isoString, useUTC = false) {
@@ -43,6 +45,10 @@ function updateCard(target) {
   fields.weight.textContent = target.dataset.weight || "—";
 
   fields.comment.textContent = target.dataset.comment || "Brak komentarza";
+
+  fields.type.textContent = target.dataset.type || "Brak typu";
+
+  fields.assignment.textContent = target.dataset.assignment || "Brak tematu";
 }
 
 function positionCard(target) {
