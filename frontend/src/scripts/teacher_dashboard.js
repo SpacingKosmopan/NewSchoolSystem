@@ -1,3 +1,5 @@
+import { Toast } from "./toast_notification.js";
+
 const gradesDict = {
   1: 1,
   "1+": 1.25,
@@ -590,6 +592,8 @@ document.querySelector("#gradeForm").addEventListener("submit", async (e) => {
     if (!response.ok) {
       throw new Error(result.message || `HTTP Error: ${response.status}`);
     }
+
+    Toast.success("Pomyślnie dodano ocenę", 5000);
 
     closeModal("gradeModal");
 
