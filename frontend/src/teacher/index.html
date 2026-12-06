@@ -50,8 +50,8 @@
           <p id="grade-receiver" style="display: inline">Jan Kowalski</p>
         </h3>
 
-        <form id="gradeForm" method="post">
-          <input type="hidden" id="studentIdInput" />
+        <form id="gradeForm">
+          <input type="hidden" id="studentIdInput" name="studentIdInput" />
 
           <div class="form-group">
             <label for="gradeInput"
@@ -73,6 +73,7 @@
               id="gradeInput"
               minlength="1"
               maxlength="2"
+              required
             />
           </div>
 
@@ -81,13 +82,18 @@
               >Temat
               <!--TODO: auto subject -->
               <button
+                type="button"
                 id="add-assignment-btn"
                 onclick="addAssignment('Astronomia')"
               >
                 +
               </button></label
             >
-            <select id="assignmentInput" name="assignmentInput"></select>
+            <select
+              id="assignmentInput"
+              name="assignmentInput"
+              required
+            ></select>
           </div>
 
           <!-- UI only -->
@@ -122,7 +128,7 @@
       <div class="modal-box">
         <h3 id="modalTitle">Dodaj temat oceny</h3>
 
-        <form id="assignmentForm" method="post">
+        <form id="assignmentForm">
           <div class="form-group">
             <label for="titleInput">Tytuł</label>
             <input type="text" name="titleInput" id="titleInput" required />
@@ -233,10 +239,6 @@
         .addEventListener("submit", (e) => {
           e.preventDefault();
         });
-
-      document.querySelector("#gradeForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-      });
     </script>
   </body>
 </html>

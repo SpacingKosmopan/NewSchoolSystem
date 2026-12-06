@@ -7,10 +7,11 @@
         "city": "Kraków",
         "street": "ul. Mikołaja Kopernika 68r"
       },
-      "schoolYears": ["2026/2027"]
+      "schoolYears": [
+        "2026/2027"
+      ]
     }
   ],
-
   "teachers": [
     {
       "id": 0,
@@ -18,11 +19,14 @@
       "lastName": "Nosacz",
       "title": "mgr",
       "email": "j.nosacz@szkola.pl",
-      "schoolId": [0],
-      "subjects": ["ASTRONOMY"]
+      "schoolId": [
+        0
+      ],
+      "subjects": [
+        "ASTRONOMY"
+      ]
     }
   ],
-
   "subjects": {
     "MATH": "Matematyka",
     "POLISH": "Język polski",
@@ -30,7 +34,6 @@
     "BIOLOGY": "Biologia",
     "ASTRONOMY": "Astronomia"
   },
-
   "gradeTypes": {
     "ACTIVITY": "Aktywność",
     "OTHER": "Inna",
@@ -44,7 +47,6 @@
     "ANNUAL": "Roczna",
     "SEMESTER": "Śródroczna"
   },
-
   "classes": [
     {
       "id": 0,
@@ -53,7 +55,12 @@
       "profile": "matematyczno-fizyczny",
       "schoolYear": "2026/2027",
       "tutorId": 0,
-      "subjects": [{ "subject": "ASTRONOMY", "teacherId": 0 }]
+      "subjects": [
+        {
+          "subject": "ASTRONOMY",
+          "teacherId": 0
+        }
+      ]
     },
     {
       "id": 1,
@@ -62,10 +69,14 @@
       "profile": "informatyczny",
       "schoolYear": "2026/2027",
       "tutorId": 0,
-      "subjects": [{ "subject": "ASTRONOMY", "teacherId": 0 }]
+      "subjects": [
+        {
+          "subject": "ASTRONOMY",
+          "teacherId": 0
+        }
+      ]
     }
   ],
-
   "students": [
     {
       "id": 0,
@@ -101,7 +112,6 @@
       }
     }
   ],
-
   "lessons": [
     {
       "id": 0,
@@ -115,7 +125,6 @@
       "createdAt": "2026-11-20T07:55:00.000Z"
     }
   ],
-
   "assessments": [
     {
       "id": 0,
@@ -128,7 +137,6 @@
       "createdAt": "2026-11-20T08:30:00.000Z"
     }
   ],
-
   "assignments": [
     {
       "id": 0,
@@ -142,7 +150,6 @@
       "semester": 1
     }
   ],
-
   "grades": [
     {
       "id": 0,
@@ -157,26 +164,37 @@
           "createdAt": "2026-11-25T10:00:00.000Z",
           "comment": "no comment",
           "weight": 2
-        },
-        {
-          "value": 5,
-          "createdAt": "2026-12-01T10:00:00.000Z",
-          "comment": "-",
-          "weight": 3
         }
       ]
     },
     {
       "id": 1,
+      "studentId": 1,
+      "assignmentId": 0,
+      "value": "1",
+      "comment": "5",
+      "createdAt": "2026-12-06T11:34:42.622Z",
+      "improvements": []
+    },
+    {
+      "id": 2,
+      "studentId": 1,
+      "assignmentId": 0,
+      "value": "5-",
+      "comment": "1",
+      "createdAt": "2026-12-06T11:38:19.537Z",
+      "improvements": []
+    },
+    {
+      "id": 3,
       "studentId": 0,
       "assignmentId": 0,
-      "value": 5,
-      "comment": "Błędy rachunkowe",
-      "createdAt": "2026-11-20T08:35:00.000Z",
+      "value": "1+",
+      "comment": "",
+      "createdAt": "2026-12-06T11:40:06.258Z",
       "improvements": []
     }
   ],
-
   "attendanceStatuses": {
     "PRESENT": "ob",
     "ABSENT": "nb",
@@ -184,7 +202,6 @@
     "EARLY": "zk",
     "LATE": "sp"
   },
-
   "attendance": [
     {
       "id": 0,

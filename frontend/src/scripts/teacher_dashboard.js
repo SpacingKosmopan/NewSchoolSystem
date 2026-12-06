@@ -2,6 +2,8 @@
  * Ten skrypt odpowiada za panel nauczyciela - szkoły > klasy > dziennik zajęć (materiał + przebieg zajęć + oceny seryjne)
  */
 export function renderDashboard(teacherId) {
+  document.querySelectorAll(".journal-container").forEach((el) => el.remove());
+
   const container = document.createElement("div");
   container.className = "journal-container";
 
@@ -260,7 +262,7 @@ function renderGradesTable(students) {
         <th>Nr</th>
         <th>Nazwisko i imię</th>
         <th title="Dodaj oceny seryjnie - okres 1">
-          <button class="add-grade-btn" data-grade-add-type="multiple" data-semester="1">+</button>
+          <button type="button" class="add-grade-btn" data-grade-add-type="multiple" data-semester="1">+</button>
         </th>
         <th>Okres 1</th>
         <th>Podsumowanie</th>
@@ -324,7 +326,10 @@ function renderStudentRow(student, index) {
   row.innerHTML = `
     <td>${index + 1}</td>
     <td>${student.lastName} ${student.firstName}</td>
-    <td title="Dodaj pojedynczą ocenę - okres 1"><button onclick="openGradeModal('Astronomia', ${student.classId})">+</button></td>
+    <td 
+      title="Dodaj pojedynczą ocenę - okres 1">
+        <button type="button" class="open-grade-modal-btn">+</button>
+    </td>
     <td>${renderGrades(semester1Grades)}</td>
     <td>${formatAverage(semester1Average)}</td>
     <td title="Dodaj pojedynczą ocenę - okres 2">+</td>
@@ -332,6 +337,10 @@ function renderStudentRow(student, index) {
     <td>${formatAverage(semester2Average)}</td>
     <td>${formatAverage(yearAverage)}</td>
   `;
+
+  row
+    .querySelectorAll(".open-grade-modal-btn")?.[0]
+    .addEventListener("click", () => openGradeModal("Astronomia", student));
 
   return row;
 }
@@ -371,7 +380,6 @@ function renderGrades(grades) {
 }
 
 function renderSingleGrade(grade, improvementId = null) {
-  console.log({ grade });
   return (
     `<div 
       class="single-grade grade-item"
@@ -416,11 +424,11 @@ window.addAssignment = async (subject) => {
   openModal("assignmentModal");
 };
 
-window.openGradeModal = async (subject, classId) => {
+window.openGradeModal = async (subject, student) => {
   /// get grade topics
 
   const response = await fetch(
-    `http://localhost:3000/api/classes/${classId}/assignments`,
+    `http://localhost:3000/api/classes/${student.classId}/assignments`,
   );
 
   if (!response.ok) {
@@ -429,24 +437,33 @@ window.openGradeModal = async (subject, classId) => {
 
   const assignments = await response.json();
 
-  console.log(assignments);
-
   ///
 
   const form = document.getElementById("gradeForm");
   form.reset();
+
   form.elements["subjectInput"].value = subject;
+  form.elements["studentIdInput"].value = student.id;
+
+  const assignmentSelect = form.elements["assignmentInput"];
+
+  assignmentSelect.innerHTML = '<option value="">Wybierz temat</option>';
 
   assignments.result?.forEach((assignment) => {
-    form.elements["assignmentInput"].insertAdjacentHTML(
-      "beforeend",
-      `<option 
-        value="${assignment.id}">
-          ${assignment.type}: ${assignment.title} - waga ${assignment.weight} - okres ${assignment.semester}
-        </option>`,
+    assignmentSelect.add(
+      new Option(
+        `${assignment.type}: ${assignment.title} - waga ${assignment.weight} - okres ${assignment.semester}`,
+        assignment.id,
+      ),
     );
   });
 
+  assignmentSelect.value = "";
+
+  document
+    .querySelector("#gradeModal")
+    .querySelector("#grade-receiver").innerHTML =
+    student.lastName + " " + student.firstName;
   openModal("gradeModal");
 };
 
@@ -457,5 +474,88 @@ window.closeModal = (modalId) => {
   document.getElementById(modalId).style.display = "none";
 };
 
-function addMultipleGrades() {}
-function addSingleGrade() {}
+document.querySelector("#gradeForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const rawStudentId = e.target["studentIdInput"].value.trim();
+  const studentId = Number(rawStudentId);
+  const isStudentValid =
+    rawStudentId !== "" && Number.isInteger(studentId) && studentId >= 0;
+
+  const validGrades = [
+    "1",
+    "1+",
+    "2=",
+    "2-",
+    "2",
+    "2+",
+    "3=",
+    "3-",
+    "3",
+    "3+",
+    "4=",
+    "4-",
+    "4",
+    "4+",
+    "5=",
+    "5-",
+    "5",
+    "5+",
+    "6=",
+    "6",
+  ];
+  const isGradeCorrect = validGrades.includes(
+    e.target["gradeInput"].value.trim(),
+  );
+
+  const rawAssignmentId = e.target["assignmentInput"].value.trim();
+  const assignmentId = Number(rawAssignmentId);
+  const isAssignmentValid =
+    rawAssignmentId !== "" &&
+    Number.isInteger(assignmentId) &&
+    assignmentId >= 0;
+
+  const verification = isStudentValid && isGradeCorrect && isAssignmentValid;
+
+  const gradeObject = {
+    grades: [
+      {
+        studentId,
+        value: e.target["gradeInput"].value.trim(),
+        comment: e.target["commentInput"].value.trim(),
+      },
+    ],
+  };
+
+  if (!verification) {
+    //TODO: Message box
+    alert("Incorrect data");
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      `http://localhost:3000/api/assignments/${assignmentId}/grades`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(gradeObject),
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error(result.message || `HTTP Error: ${response.status}`);
+    }
+
+    closeModal("gradeModal");
+
+    e.target.reset();
+
+    //TODO: (teacherId)
+    renderDashboard(0);
+  } catch (error) {
+    console.error("Wystąpił błąd:", error);
+  }
+});

@@ -1,0 +1,5 @@
+{
+  "watch": ["index.js"],
+  "ignore": ["db.json", "db.tmp.json", "*.json"],
+  "ext": "js"
+}

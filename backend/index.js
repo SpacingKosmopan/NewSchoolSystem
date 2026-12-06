@@ -43,7 +43,28 @@ function validGradeType(type) {
 }
 
 function validGrade(value) {
-  return Number.isFinite(value) && value >= 1 && value <= 6;
+  return [
+    "1",
+    "1+",
+    "2=",
+    "2-",
+    "2",
+    "2+",
+    "3=",
+    "3-",
+    "3",
+    "3+",
+    "4=",
+    "4-",
+    "4",
+    "4+",
+    "5=",
+    "5-",
+    "5",
+    "5+",
+    "6=",
+    "6",
+  ].includes(value);
 }
 
 function validWeight(weight) {
@@ -918,8 +939,10 @@ app.post("/api/assignments/:id/grades", (req, res) => {
     seenStudents.add(item.studentId);
   }
 
-  const createdGrades = grades.map((item) => ({
-    id: nextId(db.grades) + grades.indexOf(item),
+  const firstId = nextId(db.grades);
+
+  const createdGrades = grades.map((item, index) => ({
+    id: firstId + index,
     studentId: item.studentId,
     assignmentId,
     value: item.value,
