@@ -1,3 +1,27 @@
+const gradesDict = {
+  1: 1,
+  "1+": 1.25,
+  "2=": 1.5,
+  "2-": 1.75,
+  2: 2,
+  "2+": 2.25,
+  "3=": 2.5,
+  "3-": 2.75,
+  3: 3,
+  "3+": 3.25,
+  "4=": 3.5,
+  "4-": 3.75,
+  4: 4,
+  "4+": 4.25,
+  "5=": 4.5,
+  "5-": 4.75,
+  5: 5,
+  "5+": 5.25,
+  "6=": 5.5,
+  "6-": 5.75,
+  6: 6,
+};
+
 /**
  * Ten skrypt odpowiada za panel nauczyciela - szkoły > klasy > dziennik zajęć (materiał + przebieg zajęć + oceny seryjne)
  */
@@ -349,13 +373,31 @@ function getSemesterGrades(grades, semester) {
   return grades.filter((grade) => grade.assignment?.semester === semester);
 }
 
-//TODO: WEIGHT
 function calculateAverage(grades) {
   if (grades.length === 0) return null;
 
-  const sum = grades.reduce((total, grade) => total + Number(grade.value), 0);
+  let totalWeight = 0;
+  let weightedSum = 0;
 
-  return sum / grades.length;
+  grades.forEach((grade) => {
+    const value = gradesDict[grade.value];
+    const weight = grade.assignment.weight;
+
+    weightedSum += value * weight;
+    totalWeight += weight;
+
+    grade.improvements.forEach((improvement) => {
+      const improvementValue = gradesDict[improvement.value];
+      const improvementWeight = improvement.weight;
+
+      weightedSum += improvementValue * improvementWeight;
+      totalWeight += improvementWeight;
+    });
+  });
+
+  if (totalWeight === 0) return null;
+
+  return weightedSum / totalWeight;
 }
 
 function renderGrades(grades) {
