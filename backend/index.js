@@ -892,6 +892,24 @@ app.post("/api/classes/:id/assignments", (req, res) => {
 
 // GRADES
 
+// GET grade by id
+app.get("/api/grades/:id", (req, res) => {
+  const gradeId = Number(req.params.id);
+  const grade = findById(db.grades, gradeId);
+
+  if (!grade) {
+    return res.status(404).json({ message: "Grade not found" });
+  }
+
+  const assignment = findById(db.assignments, grade.assignmentId);
+
+  if (!assignment) {
+    return res.status(404).json({ message: "Assignment not found" });
+  }
+
+  res.json({ result: { ...grade, assignment } });
+});
+
 // GET grades for assignment
 app.get("/api/assignments/:id/grades", (req, res) => {
   const assignmentId = Number(req.params.id);
@@ -969,28 +987,53 @@ app.post("/api/assignments/:id/grades", (req, res) => {
 // PUT single grade
 app.put("/api/grades/:id", (req, res) => {
   const gradeId = Number(req.params.id);
+
+  if (!Number.isInteger(gradeId) || gradeId < 0) {
+    return res.status(400).json({ message: "Invalid grade ID" });
+  }
+
   const grade = findById(db.grades, gradeId);
 
   if (!grade) {
     return res.status(404).json({ message: "Grade not found" });
   }
 
-  const { value, comment } = req.body;
+  const { value, comment, assignmentId } = req.body;
 
   if (!validGrade(value)) {
     return res.status(400).json({ message: "Invalid grade value" });
   }
 
+  if (assignmentId !== undefined) {
+    const parsedAssignmentId = Number(assignmentId);
+
+    if (
+      assignmentId === null ||
+      !Number.isInteger(parsedAssignmentId) ||
+      parsedAssignmentId < 0
+    ) {
+      return res.status(400).json({ message: "Invalid assignment ID" });
+    }
+
+    if (!findById(db.assignments, parsedAssignmentId)) {
+      return res.status(404).json({ message: "Assignment not found" });
+    }
+  }
+
   const updated = {
     ...grade,
     value,
-    comment: comment ?? grade.comment,
+    comment: comment !== undefined ? comment : grade.comment,
+    assignmentId:
+      assignmentId !== undefined ? Number(assignmentId) : grade.assignmentId,
   };
 
   try {
     updateDatabase((next) => {
       const index = next.grades.findIndex((g) => g.id === gradeId);
-      next.grades[index] = updated;
+      if (index !== -1) {
+        next.grades[index] = updated;
+      }
     });
   } catch (error) {
     console.error(error);

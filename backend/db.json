@@ -169,65 +169,20 @@
     },
     {
       "id": 1,
-      "studentId": 1,
+      "studentId": 0,
       "assignmentId": 0,
-      "value": "1",
-      "comment": "5",
-      "createdAt": "2026-12-06T11:34:42.622Z",
+      "value": "4",
+      "comment": "",
+      "createdAt": "2026-12-06T21:02:34.833Z",
       "improvements": []
     },
     {
       "id": 2,
       "studentId": 1,
       "assignmentId": 0,
-      "value": "5-",
-      "comment": "1",
-      "createdAt": "2026-12-06T11:38:19.537Z",
-      "improvements": []
-    },
-    {
-      "id": 3,
-      "studentId": 0,
-      "assignmentId": 0,
-      "value": "1+",
-      "comment": "",
-      "createdAt": "2026-12-06T11:40:06.258Z",
-      "improvements": []
-    },
-    {
-      "id": 4,
-      "studentId": 1,
-      "assignmentId": 0,
-      "value": "5=",
-      "comment": "5",
-      "createdAt": "2026-12-06T20:28:49.001Z",
-      "improvements": []
-    },
-    {
-      "id": 5,
-      "studentId": 1,
-      "assignmentId": 0,
-      "value": "3",
-      "comment": "",
-      "createdAt": "2026-12-06T20:29:43.574Z",
-      "improvements": []
-    },
-    {
-      "id": 6,
-      "studentId": 1,
-      "assignmentId": 0,
-      "value": "2",
-      "comment": "",
-      "createdAt": "2026-12-06T20:29:56.260Z",
-      "improvements": []
-    },
-    {
-      "id": 7,
-      "studentId": 1,
-      "assignmentId": 0,
-      "value": "6",
-      "comment": "",
-      "createdAt": "2026-12-06T20:30:07.036Z",
+      "value": "3=",
+      "comment": "new comment",
+      "createdAt": "2026-12-06T21:11:01.433Z",
       "improvements": []
     }
   ],
