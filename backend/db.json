@@ -159,6 +159,61 @@
       "weight": 3,
       "color": "#d22",
       "semester": 2
+    },
+    {
+      "id": 2,
+      "classId": 0,
+      "title": "Rolnictwo",
+      "subject": "ASTRONOMY",
+      "type": "TEST",
+      "short": "S2",
+      "weight": 3,
+      "color": "#00ff2a",
+      "semesterNum": 1
+    },
+    {
+      "id": 3,
+      "classId": 0,
+      "title": "Rolnictwo",
+      "subject": "ASTRONOMY",
+      "type": "TEST",
+      "short": "S3",
+      "weight": 3,
+      "color": "#11ff00",
+      "semester": 1
+    },
+    {
+      "id": 4,
+      "classId": 0,
+      "title": "Życie gwiazd",
+      "subject": "ASTRONOMY",
+      "type": "TEST",
+      "short": "S9",
+      "weight": 3,
+      "color": "#8c00ff",
+      "semester": 1
+    },
+    {
+      "id": 5,
+      "classId": 0,
+      "title": "Czarne dziury",
+      "subject": "ASTRONOMY",
+      "type": "QUIZ",
+      "short": "K2",
+      "weight": 1,
+      "color": "#93258a",
+      "semester": 1
+    },
+    {
+      "id": 6,
+      "classId": 0,
+      "title": "Ewolucja gwiazd",
+      "subject": "ASTRONOMY",
+      "type": "QUIZ",
+      "short": "K3",
+      "weight": 1,
+      "color": "#ffffff",
+      "semester": 2
     }
   ],
   "grades": [
@@ -203,6 +258,24 @@
       "value": "5",
       "comment": "",
       "createdAt": "2026-12-07T17:56:03.101Z",
+      "improvements": []
+    },
+    {
+      "id": 4,
+      "studentId": 1,
+      "assignmentId": 5,
+      "value": "5",
+      "comment": "7/7p",
+      "createdAt": "2026-12-07T19:10:35.509Z",
+      "improvements": []
+    },
+    {
+      "id": 5,
+      "studentId": 0,
+      "assignmentId": 6,
+      "value": "3+",
+      "comment": "67%",
+      "createdAt": "2026-12-07T19:12:08.077Z",
       "improvements": []
     }
   ],

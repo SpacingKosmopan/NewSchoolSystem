@@ -42,6 +42,8 @@ function validGradeType(type) {
   return Object.hasOwn(db.gradeTypes, type);
 }
 
+function validSemester(semester) {}
+
 function validGrade(value) {
   return [
     "1",
@@ -68,7 +70,7 @@ function validGrade(value) {
 }
 
 function validWeight(weight) {
-  return Number.isInteger(weight) && weight >= 1;
+  return Number.isInteger(weight) && weight >= 0;
 }
 
 // HOME
@@ -853,11 +855,22 @@ app.get("/api/classes/:id/assignments/:semester", (req, res) => {
 app.post("/api/classes/:id/assignments", (req, res) => {
   const classId = Number(req.params.id);
 
-  const { title, subject, type, short, weight, color } = req.body;
+  const { title, subject, type, short, weight, color, semester } = req.body;
+  const semesterNum = Number(semester);
 
   if (!findById(db.classes, classId)) {
     return res.status(404).json({ message: "Class not found" });
   }
+
+  console.log({
+    titleOk: Boolean(title),
+    subjectOk: validSubject(subject),
+    typeOk: validGradeType(type),
+    shortOk: Boolean(short),
+    weightOk: validWeight(weight),
+    colorOk: /^#[0-9a-fA-F]{6}$/.test(color),
+    semesterOk: semesterNum === 1 || semesterNum === 2,
+  });
 
   if (
     !title ||
@@ -865,7 +878,8 @@ app.post("/api/classes/:id/assignments", (req, res) => {
     !validGradeType(type) ||
     !short ||
     !validWeight(weight) ||
-    !/^#[0-9a-fA-F]{6}$/.test(color)
+    !/^#[0-9a-fA-F]{6}$/.test(color) ||
+    !(semesterNum === 1 || semesterNum === 2)
   ) {
     return res.status(400).json({ message: "Invalid assignment data" });
   }
@@ -892,6 +906,7 @@ app.post("/api/classes/:id/assignments", (req, res) => {
     short,
     weight,
     color,
+    semester: semesterNum,
   };
 
   try {

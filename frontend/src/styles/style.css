@@ -241,3 +241,37 @@ body {
   color: #333;
   cursor: pointer;
 }
+
+/* * ASSIGNMENTS * */
+
+fieldset.form-group {
+  border: none;
+  padding: 0;
+  margin-inline: 0;
+}
+
+fieldset.form-group legend {
+  padding: 0;
+  margin-bottom: 8px;
+  color: inherit;
+  font-size: inherit;
+}
+
+.radio-group {
+  display: flex;
+  gap: 16px;
+}
+
+.radio-group > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.radio-group label {
+  margin: 0;
+}
+
+.radio-group input[type="radio"] {
+  margin: 0;
+}

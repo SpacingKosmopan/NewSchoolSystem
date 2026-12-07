@@ -249,6 +249,9 @@ async function getTeacherSchoolClasses(teacherId, schoolId) {
 }
 
 async function renderJournal(body, teacherId, schoolId, classId, subject) {
+  const form = document.getElementById("assignmentForm");
+  form.elements["classIdInput"].value = classId;
+
   try {
     const data = await getClassStudentsSubjectInfo(schoolId, classId, subject);
     console.log(data);
@@ -450,7 +453,9 @@ function renderSingleGrade(grade, improvementId = null) {
     `<div 
       class="single-grade grade-item"
       style="
-        --grade-background-color: ${grade.assignment.color}; --grade-color: ${getContrastYIQ(grade.assignment.color)}"
+        --grade-background-color: ${grade.assignment.color};
+        --grade-color: ${getContrastYIQ(grade.assignment.color)}
+      "
       data-grade-id="${grade.id}"
       data-toolbox
       data-date="${grade.createdAt}"
@@ -484,13 +489,6 @@ async function getClassStudentsSubjectInfo(schoolId, classId, subject) {
 }
 
 /* * GRADING * */
-
-window.addAssignment = async (subject) => {
-  const form = document.getElementById("assignmentForm");
-  form.reset();
-  form.elements["subjectInput"].value = subject;
-  openModal("assignmentModal");
-};
 
 window.openGradeModal = async (subject, student, rawSemesterString) => {
   const semester = Number(rawSemesterString);
@@ -710,19 +708,6 @@ window.editGrade = async (gradeId, improvementId = null) => {
 
   console.log({ gradeData });
 
-  /// get grade topics
-
-  const assignmentsRes = await fetch(
-    `http://localhost:3000/api/classes/${gradeData.assignment.classId}/assignments/${gradeData.assignment.semester}`,
-  );
-
-  if (!assignmentsRes.ok) {
-    const errorData = await assignmentsRes.json();
-    throw new Error(errorData.message || `API Error: ${assignmentsRes.status}`);
-  }
-
-  const assignments = await assignmentsRes.json();
-
   /// get subjects
 
   const subjectsRes = await fetch(`http://localhost:3000/api/subjects`);
@@ -740,18 +725,10 @@ window.editGrade = async (gradeId, improvementId = null) => {
   const form = document.getElementById("gradeForm");
   form.reset();
 
-  const assignmentSelect = form.elements["assignmentInput"];
-
-  assignmentSelect.innerHTML = '<option value="">Wybierz temat</option>';
-
-  assignments.result?.forEach((assignment) => {
-    assignmentSelect.add(
-      new Option(
-        `${assignment.type}: ${assignment.title} - waga ${assignment.weight} - okres ${assignment.semester}`,
-        assignment.id,
-      ),
-    );
-  });
+  await renderAssignmentsSelect(
+    gradeData.assignment.classId,
+    gradeData.assignment.semester,
+  );
 
   form.elements["subjectInput"].value = subjects[gradeData.assignment.subject];
   form.elements["studentIdInput"].value = gradeData.studentId;
@@ -766,3 +743,158 @@ window.editGrade = async (gradeId, improvementId = null) => {
     .querySelector("#grade-receiver").innerHTML = "edycja oceny";
   openModal("gradeModal");
 };
+
+/* * ASSIGNMENTS * */
+
+async function renderAssignmentsSelect(classId, semester) {
+  const assignmentsRes = await fetch(
+    `http://localhost:3000/api/classes/${classId}/assignments/${semester}`,
+  );
+
+  if (!assignmentsRes.ok) {
+    const errorData = await assignmentsRes.json();
+    throw new Error(errorData.message || `API Error: ${assignmentsRes.status}`);
+  }
+
+  const assignments = await assignmentsRes.json();
+
+  ///
+
+  const form = document.getElementById("gradeForm");
+
+  const assignmentSelect = form.elements["assignmentInput"];
+
+  assignmentSelect.innerHTML = '<option value="">Wybierz temat</option>';
+
+  assignments.result?.forEach((assignment) => {
+    assignmentSelect.add(
+      new Option(
+        `${assignment.type}: ${assignment.title} - waga ${assignment.weight} - okres ${assignment.semester}`,
+        assignment.id,
+      ),
+    );
+  });
+}
+
+window.addAssignment = async (subject) => {
+  const form = document.getElementById("assignmentForm");
+  form.reset();
+  form.elements["subjectInput"].value = subject;
+
+  const response = await fetch(`http://localhost:3000/api/grade-types`);
+
+  if (!response.ok) {
+    throw new Error(`API Error: ${response.status}`);
+  }
+
+  const gradeTypes = await response.json();
+
+  const categories = Object.entries(gradeTypes.result);
+
+  const gradeTypeSelect = form.elements["categoryInput"];
+
+  gradeTypeSelect.innerHTML = '<option value="">Wybierz kategorię</option>';
+
+  categories?.forEach((gradeType) => {
+    gradeTypeSelect.add(new Option(gradeType[1], gradeType[0]));
+  });
+
+  openModal("assignmentModal");
+};
+
+document
+  .querySelector("#assignmentForm")
+  .addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const rawWeight = e.target["weightInput"].value.trim();
+    const weight = Number(rawWeight);
+    const isWeightValid =
+      rawWeight !== "" && Number.isInteger(weight) && weight >= 0;
+
+    const rawclassId = e.target["classIdInput"].value.trim();
+    const classId = Number(rawclassId);
+    const isClassIdValid =
+      rawclassId !== "" && Number.isInteger(classId) && classId >= 0;
+
+    const verification = isWeightValid && isClassIdValid;
+
+    if (!verification) {
+      Toast.error("Nieprawidłowe dane", 5000);
+      return;
+    }
+
+    try {
+      const response = await fetch("http://localhost:3000/api/subjects");
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      const subjects = data.result;
+
+      // NEW ASSIGNMENT
+      if (e.target["isEditingAssignment"].value.trim() === "false") {
+        const subjectRaw = e.target["subjectInput"].value.trim();
+        const subject = Object.entries(subjects).find(
+          ([, label]) =>
+            label.toLowerCase() === subjectRaw.trim().toLowerCase(),
+        );
+
+        const semesterRaw = e.target["semesterInput"].value.trim();
+        const semester = Number(semesterRaw);
+        const isSemesterValid =
+          semesterRaw !== "" && Number.isInteger(semester) && semester >= 0;
+
+        if (!isSemesterValid) {
+          Toast.error("Nieprawidłowe dane", 5000);
+          return;
+        }
+
+        const assignmentObject = {
+          weight,
+          title: e.target["titleInput"].value.trim(),
+          subject: subject[0],
+          type: e.target["categoryInput"].value.trim(),
+          short: e.target["aliasInput"].value.trim(),
+          color: e.target["colorInput"].value.trim(),
+          semester,
+        };
+
+        const response = await fetch(
+          `http://localhost:3000/api/classes/${classId}/assignments`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(assignmentObject),
+          },
+        );
+
+        if (!response.ok) {
+          if (response.status === 409) {
+            Toast.info("Skrócona nazwa już jest zajęta", 5000);
+          }
+
+          const errorData = await response.json();
+          throw new Error(errorData.message || `API Error: ${response.status}`);
+        }
+
+        Toast.success("Pomyślnie dodano temat oceny", 5000);
+
+        await renderAssignmentsSelect(classId, semester);
+      } //EDIT ASSIGNMENT
+      else if (e.target["isEditingAssignment"].value.trim() === "true") {
+        //TODO edit assignment
+      }
+      closeModal("assignmentModal");
+
+      e.target.reset();
+
+      //TODO: (teacherId)
+      //renderDashboard(0);
+    } catch (error) {
+      console.error("Wystąpił błąd:", error);
+    }
+  });
