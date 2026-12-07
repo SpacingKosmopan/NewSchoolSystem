@@ -432,10 +432,25 @@ function renderGrades(grades) {
     .join("");
 }
 
+function getContrastYIQ(hexColor) {
+  const hex = hexColor.replace("#", "");
+
+  const r = parseInt(hex.substring(0, 2), 16);
+  const g = parseInt(hex.substring(2, 4), 16);
+  const b = parseInt(hex.substring(4, 6), 16);
+
+  // Obliczenie postrzeganej jasności (wagi uwzględniają czułość ludzkiego oka)
+  const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+
+  return yiq >= 128 ? "#000000" : "#FFFFFF";
+}
+
 function renderSingleGrade(grade, improvementId = null) {
   return (
     `<div 
       class="single-grade grade-item"
+      style="
+        --grade-background-color: ${grade.assignment.color}; --grade-color: ${getContrastYIQ(grade.assignment.color)}"
       data-grade-id="${grade.id}"
       data-toolbox
       data-date="${grade.createdAt}"

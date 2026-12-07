@@ -219,6 +219,11 @@ body {
   background-color: var(--librus-green-hover);
 }
 
+:root {
+  --grade-background-color: #fff;
+  --grade-color: #000;
+}
+
 /* * GRADES * */
 .single-grade {
   border: 1px solid black;
@@ -227,9 +232,12 @@ body {
   width: 1.5rem;
   display: inline-block;
   text-align: center;
+  background-color: var(--grade-background-color);
+  color: var(--grade-color);
 }
 
 .single-grade:hover {
   background-color: #ccc;
+  color: #333;
   cursor: pointer;
 }
