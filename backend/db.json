@@ -148,6 +148,17 @@
       "weight": 1,
       "color": "#d22",
       "semester": 1
+    },
+    {
+      "id": 1,
+      "classId": 0,
+      "title": "Sprawdzian - kombinatoryka",
+      "subject": "ASTRONOMY",
+      "type": "TEST",
+      "short": "s1",
+      "weight": 3,
+      "color": "#d22",
+      "semester": 2
     }
   ],
   "grades": [
@@ -183,6 +194,15 @@
       "value": "3=",
       "comment": "new comment",
       "createdAt": "2026-12-06T21:11:01.433Z",
+      "improvements": []
+    },
+    {
+      "id": 3,
+      "studentId": 1,
+      "assignmentId": 1,
+      "value": "5",
+      "comment": "",
+      "createdAt": "2026-12-07T17:56:03.101Z",
       "improvements": []
     }
   ],

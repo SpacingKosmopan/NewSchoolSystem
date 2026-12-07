@@ -833,6 +833,22 @@ app.get("/api/classes/:id/assignments", (req, res) => {
   res.json({ result });
 });
 
+// GET semester assignments
+app.get("/api/classes/:id/assignments/:semester", (req, res) => {
+  const classId = Number(req.params.id);
+  const semester = Number(req.params.semester);
+
+  if (!findById(db.classes, classId)) {
+    return res.status(404).json({ message: "Class not found" });
+  }
+
+  const result = db.assignments.filter(
+    (a) => a.classId === classId && a.semester === semester,
+  );
+
+  res.json({ result });
+});
+
 // POST assignment
 app.post("/api/classes/:id/assignments", (req, res) => {
   const classId = Number(req.params.id);

@@ -292,7 +292,9 @@ function renderGradesTable(students) {
         </th>
         <th>Okres 1</th>
         <th>Podsumowanie</th>
-        <th title="Dodaj oceny seryjnie - okres 2">+</th>
+        <th title="Dodaj oceny seryjnie - okres 2">
+          <button type="button" class="add-grade-btn" data-grade-add-type="multiple" data-semester="2">+</button>
+        </th>
         <th>Okres 2</th>
         <th>Podsumowanie</th>
         <th>Średnia roczna</th>
@@ -356,19 +358,24 @@ function renderStudentRow(student, index) {
     <td>${student.lastName} ${student.firstName}</td>
     <td 
       title="Dodaj pojedynczą ocenę - okres 1">
-        <button type="button" class="open-grade-modal-btn">+</button>
+        <button type="button" class="open-grade-modal-btn" data-semester="1">+</button>
     </td>
     <td>${renderGrades(semester1Grades)}</td>
     <td>${formatAverage(semester1Average)}</td>
-    <td title="Dodaj pojedynczą ocenę - okres 2">+</td>
+    <td 
+      title="Dodaj pojedynczą ocenę - okres 2">
+        <button type="button" class="open-grade-modal-btn" data-semester="2">+</button>
+    </td>
     <td>${renderGrades(semester2Grades)}</td>
     <td>${formatAverage(semester2Average)}</td>
     <td>${formatAverage(yearAverage)}</td>
   `;
 
-  row
-    .querySelectorAll(".open-grade-modal-btn")?.[0]
-    .addEventListener("click", () => openGradeModal("Astronomia", student));
+  row.querySelectorAll(".open-grade-modal-btn")?.forEach((btn) => {
+    btn.addEventListener("click", (e) =>
+      openGradeModal("Astronomia", student, e.target.dataset.semester),
+    );
+  });
 
   return row;
 }
@@ -470,11 +477,23 @@ window.addAssignment = async (subject) => {
   openModal("assignmentModal");
 };
 
-window.openGradeModal = async (subject, student) => {
+window.openGradeModal = async (subject, student, rawSemesterString) => {
+  const semester = Number(rawSemesterString);
+  const isSemesterValid =
+    rawSemesterString !== "" &&
+    Number.isInteger(semester) &&
+    (semester === 1 || semester === 2);
+
+  if (!isSemesterValid) {
+    Toast.error("Nieprawidłowe dane", 5000);
+    console.error(`Semester value:`, semester);
+    return;
+  }
+
   /// get grade topics
 
   const response = await fetch(
-    `http://localhost:3000/api/classes/${student.classId}/assignments`,
+    `http://localhost:3000/api/classes/${student.classId}/assignments/${semester}`,
   );
 
   if (!response.ok) {
@@ -490,6 +509,7 @@ window.openGradeModal = async (subject, student) => {
 
   form.elements["subjectInput"].value = subject;
   form.elements["studentIdInput"].value = student.id;
+  form.elements["semesterInput"].value = semester;
 
   form.elements["isEditingGrade"].value = "false";
 
@@ -565,6 +585,11 @@ document.querySelector("#gradeForm").addEventListener("submit", async (e) => {
 
   const verification = isStudentValid && isGradeCorrect && isAssignmentValid;
 
+  if (!verification) {
+    Toast.error("Nieprawidłowe dane", 5000);
+    return;
+  }
+
   try {
     // NEW GRADE
     if (e.target["isEditingGrade"].value.trim() === "false") {
@@ -577,11 +602,6 @@ document.querySelector("#gradeForm").addEventListener("submit", async (e) => {
           },
         ],
       };
-
-      if (!verification) {
-        Toast.error("Nieprawidłowe dane", 5000);
-        return;
-      }
 
       const response = await fetch(
         `http://localhost:3000/api/assignments/${assignmentId}/grades`,
@@ -678,7 +698,7 @@ window.editGrade = async (gradeId, improvementId = null) => {
   /// get grade topics
 
   const assignmentsRes = await fetch(
-    `http://localhost:3000/api/classes/${gradeData.assignment.classId}/assignments`,
+    `http://localhost:3000/api/classes/${gradeData.assignment.classId}/assignments/${gradeData.assignment.semester}`,
   );
 
   if (!assignmentsRes.ok) {
