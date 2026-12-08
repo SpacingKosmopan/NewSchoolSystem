@@ -214,6 +214,17 @@
       "weight": 1,
       "color": "#ffffff",
       "semester": 2
+    },
+    {
+      "id": 7,
+      "classId": 0,
+      "title": "blank white",
+      "subject": "ASTRONOMY",
+      "type": "ACTIVITY",
+      "short": "bw",
+      "weight": 1,
+      "color": "#ffffff",
+      "semester": 1
     }
   ],
   "grades": [

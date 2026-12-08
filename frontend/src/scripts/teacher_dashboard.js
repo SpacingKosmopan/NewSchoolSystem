@@ -503,18 +503,6 @@ window.openGradeModal = async (subject, student, rawSemesterString) => {
     return;
   }
 
-  /// get grade topics
-
-  const response = await fetch(
-    `http://localhost:3000/api/classes/${student.classId}/assignments/${semester}`,
-  );
-
-  if (!response.ok) {
-    throw new Error(`API Error: ${response.status}`);
-  }
-
-  const assignments = await response.json();
-
   ///
 
   const form = document.getElementById("gradeForm");
@@ -525,7 +513,6 @@ window.openGradeModal = async (subject, student, rawSemesterString) => {
   form.elements["semesterInput"].value = semester;
 
   form.elements["isEditingGrade"].value = "false";
-  console.log("Hiding editable grade buttons");
   document
     .querySelector("#btn-delete-grade")
     ?.style.setProperty("display", "none");
@@ -533,20 +520,7 @@ window.openGradeModal = async (subject, student, rawSemesterString) => {
     .querySelector("#btn-improve-grade")
     ?.style.setProperty("display", "none");
 
-  const assignmentSelect = form.elements["assignmentInput"];
-
-  assignmentSelect.innerHTML = '<option value="">Wybierz temat</option>';
-
-  assignments.result?.forEach((assignment) => {
-    assignmentSelect.add(
-      new Option(
-        `${assignment.type}: ${assignment.title} - waga ${assignment.weight} - okres ${assignment.semester}`,
-        assignment.id,
-      ),
-    );
-  });
-
-  assignmentSelect.value = "";
+  await renderAssignmentsSelect(student.classId, semester);
 
   document
     .querySelector("#gradeModal")
@@ -801,7 +775,6 @@ window.editGrade = async (gradeId, improvementId = null) => {
   form.elements["assignmentInput"].value = gradeData.assignment.id;
   form.elements["commentInput"].value = gradeData.comment;
   form.elements["isEditingGrade"].value = "true";
-  console.log("Showing editable grade buttons");
   document
     .querySelector("#btn-delete-grade")
     ?.style.setProperty("display", "inline-block");
@@ -840,13 +813,18 @@ async function renderAssignmentsSelect(classId, semester) {
   assignmentSelect.innerHTML = '<option value="">Wybierz temat</option>';
 
   assignments.result?.forEach((assignment) => {
-    assignmentSelect.add(
-      new Option(
-        `${assignment.type}: ${assignment.title} - waga ${assignment.weight} - okres ${assignment.semester}`,
-        assignment.id,
-      ),
+    const option = new Option(
+      `${assignment.type}: ${assignment.title} - waga ${assignment.weight} - okres ${assignment.semester}`,
+      assignment.id,
     );
+
+    option.style.backgroundColor = assignment.color || "#ffffff";
+    option.style.color = getContrastYIQ(assignment.color || "#ffffff");
+
+    assignmentSelect.add(option);
   });
+
+  assignmentSelect.value = "";
 }
 
 window.addAssignment = async (subject) => {
