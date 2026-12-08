@@ -198,8 +198,8 @@ body {
 
 /* * BUTTONS * */
 
-.btn-cancel {
-  background-color: #e0e0e0;
+.grade-btn {
+  color: white;
   border: none;
   padding: 8px 15px;
   border-radius: 4px;
@@ -208,11 +208,15 @@ body {
 
 .btn-save {
   background-color: var(--librus-green);
-  color: white;
-  border: none;
-  padding: 8px 15px;
-  border-radius: 4px;
-  cursor: pointer;
+}
+.btn-cancel {
+  background-color: #ccc;
+}
+.btn-delete {
+  background-color: darksalmon;
+}
+.btn-improve {
+  background-color: #ccc;
 }
 
 .btn-save:hover {

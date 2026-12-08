@@ -525,6 +525,13 @@ window.openGradeModal = async (subject, student, rawSemesterString) => {
   form.elements["semesterInput"].value = semester;
 
   form.elements["isEditingGrade"].value = "false";
+  console.log("Hiding editable grade buttons");
+  document
+    .querySelector("#btn-delete-grade")
+    ?.style.setProperty("display", "none");
+  document
+    .querySelector("#btn-improve-grade")
+    ?.style.setProperty("display", "none");
 
   const assignmentSelect = form.elements["assignmentInput"];
 
@@ -554,6 +561,64 @@ window.openModal = (modalId) => {
 window.closeModal = (modalId) => {
   document.getElementById(modalId).style.display = "none";
 };
+
+document.querySelector("#btn-cancel-grade").addEventListener("click", () => {
+  closeModal("gradeModal");
+});
+document
+  .querySelector("#btn-delete-grade")
+  .addEventListener("click", async function () {
+    const rawGradeId = this.dataset.gradeId;
+    const gradeId = Number(rawGradeId);
+    const isGradeIdValid =
+      rawGradeId !== "" && Number.isInteger(gradeId) && gradeId >= 0;
+    if (!isGradeIdValid) {
+      Toast.error("Błąd danych", 5000);
+      return;
+    }
+
+    if (
+      confirm("Czy jesteś pewien, że chcesz usunąć daną ocenę i jej poprawy?")
+    )
+      if (await deleteGrade(gradeId)) {
+        closeModal("gradeModal");
+        renderDashboard(0);
+      } else {
+        Toast.error("Nie udało się usunąć oceny", 5000);
+        return;
+      }
+    else return;
+  });
+document.querySelector("#btn-improve-grade").addEventListener("click", () => {
+  //TODO
+  closeModal("gradeModal");
+});
+
+async function deleteGrade(gradeId) {
+  try {
+    const response = await fetch(
+      `http://localhost:3000/api/grades/${gradeId}`,
+      {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      },
+    );
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.message || `API Error: ${response.status}`);
+    }
+
+    Toast.success("Pomyślnie usunięto ocenę", 5000);
+
+    return true;
+  } catch (error) {
+    console.error("Wystąpił błąd:", error);
+    return false;
+  }
+}
 
 document.querySelector("#gradeForm").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -736,7 +801,15 @@ window.editGrade = async (gradeId, improvementId = null) => {
   form.elements["assignmentInput"].value = gradeData.assignment.id;
   form.elements["commentInput"].value = gradeData.comment;
   form.elements["isEditingGrade"].value = "true";
+  console.log("Showing editable grade buttons");
+  document
+    .querySelector("#btn-delete-grade")
+    ?.style.setProperty("display", "inline-block");
+  document
+    .querySelector("#btn-improve-grade")
+    ?.style.setProperty("display", "inline-block");
   form.elements["gradeIdInput"].value = gradeData.id;
+  document.querySelector("#btn-delete-grade").dataset.gradeId = gradeData.id;
 
   document
     .querySelector("#gradeModal")
