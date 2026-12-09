@@ -269,7 +269,20 @@
       "value": "5",
       "comment": "",
       "createdAt": "2026-12-07T17:56:03.101Z",
-      "improvements": []
+      "improvements": [
+        {
+          "value": "6",
+          "createdAt": "2026-12-09T15:50:55.317Z",
+          "comment": "",
+          "weight": 3
+        },
+        {
+          "value": "6",
+          "createdAt": "2026-12-09T15:51:13.367Z",
+          "comment": "",
+          "weight": 3
+        }
+      ]
     },
     {
       "id": 5,
@@ -278,7 +291,20 @@
       "value": "3+",
       "comment": "67%",
       "createdAt": "2026-12-07T19:12:08.077Z",
-      "improvements": []
+      "improvements": [
+        {
+          "value": "5",
+          "createdAt": "2026-12-09T15:49:32.023Z",
+          "comment": "",
+          "weight": 1
+        },
+        {
+          "value": "5+",
+          "createdAt": "2026-12-09T15:50:31.063Z",
+          "comment": "",
+          "weight": 1
+        }
+      ]
     },
     {
       "id": 6,

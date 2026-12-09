@@ -200,6 +200,7 @@
               id="weightInput"
               min="1"
               max="10"
+              step="1"
               value="1"
               required
             />
@@ -254,6 +255,93 @@
               Anuluj
             </button>
             <button type="submit" class="btn-save">Zapisz</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- IMPROVEMENT MODAL -->
+    <div class="modal-overlay" id="improvementModal">
+      <div class="modal-box">
+        <h3 id="modalTitle">
+          Popraw ocenę -
+          <p id="grade-receiver" style="display: inline">Jan Kowalski</p>
+        </h3>
+
+        <form id="improvementForm">
+          <input type="hidden" id="gradeIdInput" name="gradeIdInput" />
+
+          <div class="form-group">
+            <label for="oldGradeInput">Poprzednia cena</label>
+            <input
+              type="text"
+              name="oldGradeInput"
+              id="oldGradeInput"
+              minlength="1"
+              maxlength="2"
+              disabled
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="newGradeInput">Nowa cena</label>
+            <input
+              type="text"
+              name="newGradeInput"
+              id="newGradeInput"
+              minlength="1"
+              maxlength="2"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="weightInput"
+              >Waga - oryginalna: <span id="original-grade-weight"></span
+            ></label>
+            <input
+              type="number"
+              name="weightInput"
+              id="weightInput"
+              min="0"
+              max="10"
+              step="1"
+              value="1"
+              required
+            />
+          </div>
+
+          <!-- UI only -->
+
+          <div class="form-group">
+            <label for="subjectInput">Przedmiot</label>
+            <input type="text" disabled name="subjectInput" id="subjectInput" />
+          </div>
+
+          <div class="form-group">
+            <label for="assignmentInput">Temat</label>
+            <input
+              type="text"
+              id="assignmentInput"
+              name="assignmentInput"
+              disabled
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="commentInput">Komentarz</label>
+            <input type="text" name="commentInput" id="commentInput" />
+          </div>
+
+          <div class="modal-actions">
+            <button
+              type="button"
+              id="btn-cancel-improvement"
+              class="grade-btn btn-cancel"
+            >
+              Anuluj
+            </button>
+            <button type="submit" class="grade-btn btn-save">Zapisz</button>
           </div>
         </form>
       </div>

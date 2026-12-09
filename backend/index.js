@@ -1094,6 +1094,69 @@ app.delete("/api/grades/:id", (req, res) => {
   res.json({ success: true });
 });
 
+// POST add grade improvement
+app.post("/api/grades/:id/improvements", (req, res) => {
+  const gradeId = Number(req.params.id);
+  const { value, comment, weight } = req.body;
+
+  if (!Number.isInteger(gradeId) || gradeId < 0) {
+    return res.status(400).json({
+      message: "Invalid grade ID",
+    });
+  }
+
+  const grade = findById(db.grades, gradeId);
+
+  if (!grade) {
+    return res.status(404).json({
+      message: "Grade not found",
+    });
+  }
+
+  if (!validGrade(value)) {
+    return res.status(400).json({
+      message: "Invalid improvement value",
+    });
+  }
+
+  if (!validWeight(weight)) {
+    return res.status(400).json({
+      message: "Invalid improvement weight",
+    });
+  }
+
+  const improvement = {
+    value,
+    createdAt: new Date().toISOString(),
+    comment: comment || "",
+    weight,
+  };
+
+  const updated = {
+    ...grade,
+    improvements: [...(grade.improvements || []), improvement],
+  };
+
+  try {
+    updateDatabase((next) => {
+      const index = next.grades.findIndex((g) => g.id === gradeId);
+
+      next.grades[index] = updated;
+    });
+  } catch (error) {
+    console.error(error);
+
+    return res.status(500).json({
+      message: "Database save failed",
+    });
+  }
+
+  res.status(201).json({
+    success: true,
+    result: updated,
+  });
+});
+
 // ATTENDANCE
 
 // GET lesson attendance
