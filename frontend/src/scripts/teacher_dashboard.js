@@ -416,7 +416,7 @@ function renderGrades(grades) {
       const improvementsHtml = grade.improvements
         .map((improvement, index) =>
           renderSingleGrade(
-            { ...improvement, assignment: grade.assignment },
+            { ...improvement, id: grade.id, assignment: grade.assignment },
             index,
           ),
         )
@@ -445,8 +445,8 @@ function renderSingleGrade(grade, improvementId = null) {
     `<div 
       class="single-grade grade-item"
       style="
-        --grade-background-color: ${grade.assignment.color};
-        --grade-color: ${getContrastYIQ(grade.assignment.color)}
+        --grade-background-color: ${grade.assignment.color || "#ffffff"};
+        --grade-color: ${getContrastYIQ(grade.assignment.color || "#ffffff")}
       "
       data-grade-id="${grade.id}"
       data-toolbox
@@ -514,10 +514,9 @@ window.openGradeModal = async (subject, student, rawSemesterString) => {
 
   await renderAssignmentsSelect(student.classId, semester);
 
-  document
-    .querySelector("#gradeModal")
-    .querySelector("#grade-receiver").innerHTML =
-    student.lastName + " " + student.firstName;
+  document.querySelector("#gradeModal").querySelector("#modalTitle").innerHTML =
+    `Nowa ocena -
+          <p id="grade-receiver" style="display: inline">${student.lastName} ${student.firstName}</p>`;
   openModal("gradeModal");
 };
 
@@ -595,7 +594,7 @@ document
 
       ///
 
-      const subjectsRes = await fetch(`http://localhost:3000/api/subjects`);
+      /*const subjectsRes = await fetch(`http://localhost:3000/api/subjects`);
 
       if (!subjectsRes.ok) {
         const errorData = await subjectsRes.json();
@@ -605,7 +604,7 @@ document
       }
 
       const subjectsResult = await subjectsRes.json();
-      const subjects = subjectsResult.result;
+      const subjects = subjectsResult.result;*/
 
       ///
 
@@ -618,8 +617,8 @@ document
       form.elements["weightInput"].value = gradeData.assignment.weight;
       form.querySelector("#original-grade-weight").innerHTML =
         gradeData.assignment.weight;
-      form.elements["subjectInput"].value =
-        subjects[gradeData.assignment.subject];
+      form.elements["subjectInput"].value = gradeData.assignment.subjectName;
+      //subjects[gradeData.assignment.subject];
     } catch (error) {
       console.error("Wystąpił błąd:", error);
     }
@@ -669,9 +668,12 @@ document
       rawWeight !== "" && Number.isInteger(weight) && weight >= 0;
 
     if (!isGradeCorrect || !isGradeIdValid || !isWeightValid) {
+      console.log(gradeId, isGradeIdValid);
       Toast.error("Nieprawidłowe dane", 5000);
       return;
     }
+
+    const isEditingGrade = e.target["isEditingGrade"].value;
 
     const improvementObject = {
       value: newGradeInput,
@@ -679,32 +681,74 @@ document
       weight: weight,
     };
 
-    try {
-      const response = await fetch(
-        `http://localhost:3000/api/grades/${gradeId}/improvements`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
+    if (isEditingGrade === "false") {
+      try {
+        const response = await fetch(
+          `http://localhost:3000/api/grades/${gradeId}/improvements`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(improvementObject),
           },
-          body: JSON.stringify(improvementObject),
-        },
-      );
+        );
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || `API Error: ${response.status}`);
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.message || `API Error: ${response.status}`);
+        }
+
+        Toast.success("Pomyślnie dodano poprawę", 5000);
+
+        closeModal("improvementModal");
+
+        //TODO: (teacherId)
+        renderDashboard(0);
+      } catch (error) {
+        console.error("Wystąpił błąd:", error);
+        return false;
+      }
+    } else if (isEditingGrade === "true") {
+      const rawImprovementId = e.target["improvementIdInput"].value.trim();
+      const improvementId = Number(rawImprovementId);
+      const isImprovementValid =
+        rawImprovementId !== "" &&
+        Number.isInteger(improvementId) &&
+        improvementId >= 0;
+
+      if (!isImprovementValid) {
+        Toast.error("Nieprawidłowe dane", 5000);
+        return;
       }
 
-      Toast.success("Pomyślnie dodano poprawę", 5000);
+      try {
+        const response = await fetch(
+          `http://localhost:3000/api/grades/${gradeId}/improvements/${improvementId}`,
+          {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(improvementObject),
+          },
+        );
 
-      closeModal("improvementModal");
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.message || `API Error: ${response.status}`);
+        }
 
-      //TODO: (teacherId)
-      renderDashboard(0);
-    } catch (error) {
-      console.error("Wystąpił błąd:", error);
-      return false;
+        Toast.success("Pomyślnie zmieniono poprawę", 5000);
+
+        closeModal("improvementModal");
+
+        //TODO: (teacherId)
+        renderDashboard(0);
+      } catch (error) {
+        console.error("Wystąpił błąd:", error);
+        return false;
+      }
     }
   });
 
@@ -872,7 +916,7 @@ document.querySelector("#gradeForm").addEventListener("submit", async (e) => {
   }
 });
 
-window.editGrade = async (gradeId) => {
+window.editGrade = async (gradeId, improvementIndex = null) => {
   /// get grade info
 
   const gradeRes = await fetch(`http://localhost:3000/api/grades/${gradeId}`);
@@ -885,48 +929,75 @@ window.editGrade = async (gradeId) => {
   const gradeDataResult = await gradeRes.json();
   const gradeData = gradeDataResult.result;
 
-  /// get subjects
+  /// get grade + student
 
-  const subjectsRes = await fetch(`http://localhost:3000/api/subjects`);
+  if (improvementIndex === null) {
+    // GRADE EDIT
+    const form = document.getElementById("gradeForm");
+    form.reset();
 
-  if (!subjectsRes.ok) {
-    const errorData = await subjectsRes.json();
-    throw new Error(errorData.message || `API Error: ${subjectsRes.status}`);
+    await renderAssignmentsSelect(
+      gradeData.assignment.classId,
+      gradeData.assignment.semester,
+    );
+
+    form.elements["subjectInput"].value = gradeData.assignment.subjectName;
+    form.elements["weightInput"].value = gradeData.assignment.weight;
+    form.elements["studentIdInput"].value = gradeData.studentId;
+    form.elements["gradeInput"].value = gradeData.value;
+    form.elements["assignmentInput"].value = gradeData.assignment.id;
+    form.elements["commentInput"].value = gradeData.comment;
+    form.elements["isEditingGrade"].value = "true";
+    document
+      .querySelector("#btn-delete-grade")
+      ?.style.setProperty("display", "inline-block");
+    document
+      .querySelector("#btn-improve-grade")
+      ?.style.setProperty("display", "inline-block");
+    form.elements["gradeIdInput"].value = gradeData.id;
+    document.querySelector("#btn-delete-grade").dataset.gradeId = gradeData.id;
+    document.querySelector("#btn-improve-grade").dataset.gradeId = gradeData.id;
+
+    document
+      .querySelector("#gradeModal")
+      .querySelector("#modalTitle").innerHTML = `Edycja oceny -
+          <p id="grade-receiver" style="display: inline">${gradeData.student.lastName} ${gradeData.student.firstName}</p>`;
+    openModal("gradeModal");
+  } // IMPROVEMENT EDIT
+  else {
+    const form = document.getElementById("improvementForm");
+    form.reset();
+
+    form.elements["subjectInput"].value = gradeData.assignment.subjectName;
+    form.elements["weightInput"].value = gradeData.assignment.weight;
+    form.elements["weightInput"].removeAttribute("disabled");
+
+    form.elements["gradeIdInput"].value = gradeId;
+    form.elements["improvementIdInput"].value = improvementIndex;
+
+    form.elements["oldGradeInput"].value = gradeData.value;
+    form.elements["newGradeInput"].value =
+      gradeData.improvements[improvementIndex].value;
+
+    form.elements["assignmentInput"].value =
+      `${gradeData.assignment.typeName} - ${gradeData.assignment.title}`;
+    form.elements["commentInput"].value =
+      gradeData.improvements[improvementIndex].comment;
+    form.elements["isEditingGrade"].value = "true";
+    document
+      .querySelector("#btn-delete-grade")
+      ?.style.setProperty("display", "inline-block");
+    document
+      .querySelector("#btn-improve-grade")
+      ?.style.setProperty("display", "inline-block");
+    form.elements["gradeIdInput"].value = gradeData.id;
+
+    document
+      .querySelector("#gradeModal")
+      .querySelector("#modalTitle").innerHTML = `Edycja oceny -
+          <p id="grade-receiver" style="display: inline">${gradeData.student.lastName} ${gradeData.student.firstName}</p>`;
+    openModal("improvementModal");
   }
-
-  const subjectsResult = await subjectsRes.json();
-  const subjects = subjectsResult.result;
-
-  ///
-
-  const form = document.getElementById("gradeForm");
-  form.reset();
-
-  await renderAssignmentsSelect(
-    gradeData.assignment.classId,
-    gradeData.assignment.semester,
-  );
-
-  form.elements["subjectInput"].value = subjects[gradeData.assignment.subject];
-  form.elements["studentIdInput"].value = gradeData.studentId;
-  form.elements["gradeInput"].value = gradeData.value;
-  form.elements["assignmentInput"].value = gradeData.assignment.id;
-  form.elements["commentInput"].value = gradeData.comment;
-  form.elements["isEditingGrade"].value = "true";
-  document
-    .querySelector("#btn-delete-grade")
-    ?.style.setProperty("display", "inline-block");
-  document
-    .querySelector("#btn-improve-grade")
-    ?.style.setProperty("display", "inline-block");
-  form.elements["gradeIdInput"].value = gradeData.id;
-  document.querySelector("#btn-delete-grade").dataset.gradeId = gradeData.id;
-  document.querySelector("#btn-improve-grade").dataset.gradeId = gradeData.id;
-
-  document
-    .querySelector("#gradeModal")
-    .querySelector("#grade-receiver").innerHTML = "edycja oceny";
-  openModal("gradeModal");
 };
 
 /* * ASSIGNMENTS * */
@@ -953,9 +1024,11 @@ async function renderAssignmentsSelect(classId, semester) {
 
   assignments.result?.forEach((assignment) => {
     const option = new Option(
-      `${assignment.type}: ${assignment.title} - waga ${assignment.weight} - okres ${assignment.semester}`,
+      `${assignment.type}: ${assignment.title} - okres ${assignment.semester}`,
       assignment.id,
     );
+
+    option.dataset.weight = assignment.weight;
 
     option.style.backgroundColor = assignment.color || "#ffffff";
     option.style.color = getContrastYIQ(assignment.color || "#ffffff");
@@ -964,6 +1037,23 @@ async function renderAssignmentsSelect(classId, semester) {
   });
 
   assignmentSelect.value = "";
+
+  assignmentSelect.addEventListener("change", function (e) {
+    if (e.target.value === "") return;
+
+    const rawWeight = e.target.selectedOptions[0].dataset.weight;
+    const weight = Number(rawWeight);
+    const isWeightValid =
+      rawWeight !== "" && Number.isInteger(weight) && weight >= 0;
+    if (!isWeightValid) {
+      Toast.error("Incorrect data", 5000);
+
+      form.elements["weightInput"].value = "-";
+      return;
+    }
+
+    form.elements["weightInput"].value = weight;
+  });
 }
 
 window.addAssignment = async (subject) => {

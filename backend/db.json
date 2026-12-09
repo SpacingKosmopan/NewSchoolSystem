@@ -246,74 +246,43 @@
     },
     {
       "id": 1,
-      "studentId": 0,
-      "assignmentId": 0,
-      "value": "4",
-      "comment": "",
-      "createdAt": "2026-12-06T21:02:34.833Z",
-      "improvements": []
-    },
-    {
-      "id": 2,
       "studentId": 1,
-      "assignmentId": 0,
-      "value": "3=",
-      "comment": "new comment",
-      "createdAt": "2026-12-06T21:11:01.433Z",
-      "improvements": []
-    },
-    {
-      "id": 3,
-      "studentId": 1,
-      "assignmentId": 1,
-      "value": "5",
-      "comment": "",
-      "createdAt": "2026-12-07T17:56:03.101Z",
+      "assignmentId": 4,
+      "value": "1",
+      "comment": "5/32pkt",
+      "createdAt": "2026-12-09T16:39:43.175Z",
       "improvements": [
         {
-          "value": "6",
-          "createdAt": "2026-12-09T15:50:55.317Z",
-          "comment": "",
+          "value": "3-",
+          "createdAt": "2026-12-09T16:40:08.586Z",
+          "comment": "15/32pkt",
           "weight": 3
         },
         {
-          "value": "6",
-          "createdAt": "2026-12-09T15:51:13.367Z",
-          "comment": "",
+          "value": "3-",
+          "createdAt": "2026-12-09T16:41:28.555Z",
+          "comment": "15/32pkt",
+          "weight": 3
+        },
+        {
+          "value": "3-",
+          "createdAt": "2026-12-09T16:41:31.770Z",
+          "comment": "15/32pkt",
+          "weight": 3
+        },
+        {
+          "value": "3-",
+          "createdAt": "2026-12-09T16:43:44.704Z",
+          "comment": "15/32pkt",
+          "weight": 3
+        },
+        {
+          "value": "5-",
+          "createdAt": "2026-12-09T16:52:25.798Z",
+          "comment": "27/32pkt",
           "weight": 3
         }
       ]
-    },
-    {
-      "id": 5,
-      "studentId": 0,
-      "assignmentId": 6,
-      "value": "3+",
-      "comment": "67%",
-      "createdAt": "2026-12-07T19:12:08.077Z",
-      "improvements": [
-        {
-          "value": "5",
-          "createdAt": "2026-12-09T15:49:32.023Z",
-          "comment": "",
-          "weight": 1
-        },
-        {
-          "value": "5+",
-          "createdAt": "2026-12-09T15:50:31.063Z",
-          "comment": "",
-          "weight": 1
-        }
-      ]
-    },
-    {
-      "id": 6,
-      "studentId": 1,
-      "assignmentId": 3,
-      "value": "5",
-      "comment": "5",
-      "createdAt": "2026-12-08T18:21:34.190Z",
-      "improvements": []
     }
   ],
   "attendanceStatuses": {

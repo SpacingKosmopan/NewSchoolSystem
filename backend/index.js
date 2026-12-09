@@ -923,22 +923,50 @@ app.post("/api/classes/:id/assignments", (req, res) => {
 
 // GRADES
 
-// GET grade by id
 app.get("/api/grades/:id", (req, res) => {
   const gradeId = Number(req.params.id);
+
+  if (!Number.isInteger(gradeId) || gradeId < 0) {
+    return res.status(400).json({
+      message: "Invalid grade ID",
+    });
+  }
+
   const grade = findById(db.grades, gradeId);
 
   if (!grade) {
-    return res.status(404).json({ message: "Grade not found" });
+    return res.status(404).json({
+      message: "Grade not found",
+    });
   }
 
   const assignment = findById(db.assignments, grade.assignmentId);
 
+  const student = findById(db.students, grade.studentId);
+
   if (!assignment) {
-    return res.status(404).json({ message: "Assignment not found" });
+    return res.status(404).json({
+      message: "Assignment not found",
+    });
   }
 
-  res.json({ result: { ...grade, assignment } });
+  if (!student) {
+    return res.status(404).json({
+      message: "Student not found",
+    });
+  }
+
+  res.json({
+    result: {
+      ...grade,
+      assignment: {
+        ...assignment,
+        subjectName: db.subjects[assignment.subject],
+        typeName: db.gradeTypes[assignment.type],
+      },
+      student,
+    },
+  });
 });
 
 // GET grades for assignment
@@ -1152,6 +1180,86 @@ app.post("/api/grades/:id/improvements", (req, res) => {
   }
 
   res.status(201).json({
+    success: true,
+    result: updated,
+  });
+});
+
+// PUT update grade improvement
+app.put("/api/grades/:id/improvements/:improvementIndex", (req, res) => {
+  const gradeId = Number(req.params.id);
+  const improvementIndex = Number(req.params.improvementIndex);
+
+  const { value, comment, weight } = req.body;
+
+  if (
+    !Number.isInteger(gradeId) ||
+    gradeId < 0 ||
+    !Number.isInteger(improvementIndex) ||
+    improvementIndex < 0
+  ) {
+    return res.status(400).json({
+      message: "Invalid grade or improvement ID",
+    });
+  }
+
+  const grade = findById(db.grades, gradeId);
+
+  if (!grade) {
+    return res.status(404).json({
+      message: "Grade not found",
+    });
+  }
+
+  const improvements = grade.improvements || [];
+
+  if (improvementIndex >= improvements.length) {
+    return res.status(404).json({
+      message: "Improvement not found",
+    });
+  }
+
+  if (!validGrade(value)) {
+    return res.status(400).json({
+      message: "Invalid improvement value",
+    });
+  }
+
+  if (!validWeight(weight)) {
+    return res.status(400).json({
+      message: "Invalid improvement weight",
+    });
+  }
+
+  const updatedImprovement = {
+    ...improvements[improvementIndex],
+    value,
+    comment: comment ?? improvements[improvementIndex].comment,
+    weight,
+  };
+
+  const updated = {
+    ...grade,
+    improvements: improvements.map((item, index) =>
+      index === improvementIndex ? updatedImprovement : item,
+    ),
+  };
+
+  try {
+    updateDatabase((next) => {
+      const index = next.grades.findIndex((g) => g.id === gradeId);
+
+      next.grades[index] = updated;
+    });
+  } catch (error) {
+    console.error(error);
+
+    return res.status(500).json({
+      message: "Database save failed",
+    });
+  }
+
+  res.json({
     success: true,
     result: updated,
   });
