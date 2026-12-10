@@ -1265,6 +1265,74 @@ app.put("/api/grades/:id/improvements/:improvementIndex", (req, res) => {
   });
 });
 
+app.delete(
+  "/api/grades/:id/improvements/:improvementIndex",
+  async (req, res) => {
+    const gradeId = Number(req.params.id);
+    const improvementIndex = Number(req.params.improvementIndex);
+
+    if (!Number.isInteger(gradeId) || gradeId < 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid grade ID",
+      });
+    }
+
+    if (!Number.isInteger(improvementIndex) || improvementIndex < 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid improvement index",
+      });
+    }
+
+    try {
+      let updatedGrade;
+
+      await updateDatabase((draft) => {
+        const grade = findById(draft.grades, gradeId);
+
+        if (!grade) {
+          throw new Error("GRADE_NOT_FOUND");
+        }
+
+        if (
+          !Array.isArray(grade.improvements) ||
+          improvementIndex >= grade.improvements.length
+        ) {
+          throw new Error("IMPROVEMENT_NOT_FOUND");
+        }
+
+        grade.improvements.splice(improvementIndex, 1);
+        updatedGrade = grade;
+      });
+
+      return res.json({
+        success: true,
+        result: updatedGrade,
+      });
+    } catch (error) {
+      if (error.message === "GRADE_NOT_FOUND") {
+        return res.status(404).json({
+          success: false,
+          message: "Grade not found",
+        });
+      }
+
+      if (error.message === "IMPROVEMENT_NOT_FOUND") {
+        return res.status(404).json({
+          success: false,
+          message: "Improvement not found",
+        });
+      }
+
+      return res.status(500).json({
+        success: false,
+        message: "Failed to delete improvement",
+      });
+    }
+  },
+);
+
 // ATTENDANCE
 
 // GET lesson attendance

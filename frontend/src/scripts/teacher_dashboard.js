@@ -144,6 +144,7 @@ async function getTeacherSchools(teacherId) {
   const response = await fetch(`${API_URL}/api/teachers/${teacherId}`);
 
   if (!response.ok) {
+    Toast.error("Działanie nie powiodło się", 5000);
     throw new Error("Nie udało się pobrać danych nauczyciela.");
   }
 
@@ -169,6 +170,7 @@ async function renderClasses(body, teacherId, schoolId) {
     const response = await fetch(`${API_URL}/api/schools/${schoolId}`);
 
     if (!response.ok) {
+      Toast.error("Działanie nie powiodło się", 5000);
       throw new Error("Nie udało się pobrać szkoły.");
     }
 
@@ -234,6 +236,7 @@ async function getTeacherSchoolClasses(teacherId, schoolId) {
   const response = await fetch(`${API_URL}/api/teachers/${teacherId}/classes`);
 
   if (!response.ok) {
+    Toast.error("Działanie nie powiodło się", 5000);
     throw new Error("Nie udało się pobrać danych.");
   }
 
@@ -472,6 +475,7 @@ async function getClassStudentsSubjectInfo(schoolId, classId, subject) {
   );
 
   if (!response.ok) {
+    Toast.error("Działanie nie powiodło się", 5000);
     throw new Error(`API Error: ${response.status}`);
   }
 
@@ -586,6 +590,7 @@ document
 
       if (!response.ok) {
         const errorData = await response.json();
+        Toast.error("Działanie nie powiodło się", 5000);
         throw new Error(errorData.message || `API Error: ${response.status}`);
       }
 
@@ -623,7 +628,40 @@ document
       console.error("Wystąpił błąd:", error);
     }
 
+    document
+      .querySelector("#btn-delete-improvement")
+      ?.style.setProperty("display", "none");
     openModal("improvementModal");
+  });
+document
+  .querySelector("#btn-delete-improvement")
+  .addEventListener("click", async function () {
+    const rawGradeId = this.dataset.gradeId;
+    const gradeId = Number(rawGradeId);
+    const isGradeIdValid =
+      rawGradeId !== "" && Number.isInteger(gradeId) && gradeId >= 0;
+
+    const rawImprovementIndex = this.dataset.improvementId;
+    const improvementIndex = Number(rawImprovementIndex);
+    const isImprovementIndexValid =
+      rawImprovementIndex !== "" &&
+      Number.isInteger(improvementIndex) &&
+      improvementIndex >= 0;
+
+    if (!isGradeIdValid || !isImprovementIndexValid) {
+      Toast.error("Błąd danych", 5000);
+      return;
+    }
+
+    if (confirm("Czy jesteś pewien, że chcesz usunąć daną poprawę oceny?"))
+      if (await deleteImprovement(gradeId, improvementIndex)) {
+        closeModal("improvementModal");
+        renderDashboard(0);
+      } else {
+        Toast.error("Nie udało się usunąć poprawy", 5000);
+        return;
+      }
+    else return;
   });
 
 document
@@ -696,6 +734,7 @@ document
 
         if (!response.ok) {
           const errorData = await response.json();
+          Toast.error("Działanie nie powiodło się", 5000);
           throw new Error(errorData.message || `API Error: ${response.status}`);
         }
 
@@ -736,6 +775,7 @@ document
 
         if (!response.ok) {
           const errorData = await response.json();
+          Toast.error("Działanie nie powiodło się", 5000);
           throw new Error(errorData.message || `API Error: ${response.status}`);
         }
 
@@ -766,10 +806,38 @@ async function deleteGrade(gradeId) {
 
     if (!response.ok) {
       const errorData = await response.json();
+      Toast.error("Działanie nie powiodło się", 5000);
       throw new Error(errorData.message || `API Error: ${response.status}`);
     }
 
     Toast.success("Pomyślnie usunięto ocenę", 5000);
+
+    return true;
+  } catch (error) {
+    console.error("Wystąpił błąd:", error);
+    return false;
+  }
+}
+
+async function deleteImprovement(gradeId, improvementIndex) {
+  try {
+    const response = await fetch(
+      `http://localhost:3000/api/grades/${gradeId}/improvements/${improvementIndex}`,
+      {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      },
+    );
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      Toast.error("Działanie nie powiodło się", 5000);
+      throw new Error(errorData.message || `API Error: ${response.status}`);
+    }
+
+    Toast.success("Pomyślnie usunięto poprawę oceny", 5000);
 
     return true;
   } catch (error) {
@@ -852,6 +920,7 @@ document.querySelector("#gradeForm").addEventListener("submit", async (e) => {
 
       if (!response.ok) {
         const errorData = await response.json();
+        Toast.error("Działanie nie powiodło się", 5000);
         throw new Error(errorData.message || `API Error: ${response.status}`);
       }
 
@@ -900,6 +969,7 @@ document.querySelector("#gradeForm").addEventListener("submit", async (e) => {
 
       if (!response.ok) {
         const errorData = await response.json();
+        Toast.error("Działanie nie powiodło się", 5000);
         throw new Error(errorData.message || `API Error: ${response.status}`);
       }
 
@@ -984,13 +1054,14 @@ window.editGrade = async (gradeId, improvementIndex = null) => {
     form.elements["commentInput"].value =
       gradeData.improvements[improvementIndex].comment;
     form.elements["isEditingGrade"].value = "true";
-    document
-      .querySelector("#btn-delete-grade")
-      ?.style.setProperty("display", "inline-block");
-    document
-      .querySelector("#btn-improve-grade")
-      ?.style.setProperty("display", "inline-block");
     form.elements["gradeIdInput"].value = gradeData.id;
+
+    const deleteBtn = document.querySelector("#btn-delete-improvement");
+    if (deleteBtn) {
+      deleteBtn.style.setProperty("display", "inline-block");
+      deleteBtn.dataset.gradeId = gradeId;
+      deleteBtn.dataset.improvementId = improvementIndex;
+    }
 
     document
       .querySelector("#gradeModal")
@@ -1064,6 +1135,7 @@ window.addAssignment = async (subject) => {
   const response = await fetch(`http://localhost:3000/api/grade-types`);
 
   if (!response.ok) {
+    Toast.error("Działanie nie powiodło się", 5000);
     throw new Error(`API Error: ${response.status}`);
   }
 
@@ -1107,6 +1179,7 @@ document
     try {
       const response = await fetch("http://localhost:3000/api/subjects");
       if (!response.ok) {
+        Toast.error("Działanie nie powiodło się", 5000);
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
@@ -1155,8 +1228,7 @@ document
         if (!response.ok) {
           if (response.status === 409) {
             Toast.info("Skrócona nazwa już jest zajęta", 5000);
-          }
-
+          } else Toast.error("Działanie nie powiodło się", 5000);
           const errorData = await response.json();
           throw new Error(errorData.message || `API Error: ${response.status}`);
         }

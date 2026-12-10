@@ -237,50 +237,10 @@
       "createdAt": "2026-11-20T08:35:00.000Z",
       "improvements": [
         {
-          "value": 4,
-          "createdAt": "2026-11-25T10:00:00.000Z",
-          "comment": "no comment",
-          "weight": 2
-        }
-      ]
-    },
-    {
-      "id": 1,
-      "studentId": 1,
-      "assignmentId": 4,
-      "value": "1",
-      "comment": "5/32pkt",
-      "createdAt": "2026-12-09T16:39:43.175Z",
-      "improvements": [
-        {
-          "value": "3-",
-          "createdAt": "2026-12-09T16:40:08.586Z",
-          "comment": "15/32pkt",
-          "weight": 3
-        },
-        {
-          "value": "3-",
-          "createdAt": "2026-12-09T16:41:28.555Z",
-          "comment": "15/32pkt",
-          "weight": 3
-        },
-        {
-          "value": "3-",
-          "createdAt": "2026-12-09T16:41:31.770Z",
-          "comment": "15/32pkt",
-          "weight": 3
-        },
-        {
-          "value": "3-",
-          "createdAt": "2026-12-09T16:43:44.704Z",
-          "comment": "15/32pkt",
-          "weight": 3
-        },
-        {
-          "value": "5-",
-          "createdAt": "2026-12-09T16:52:25.798Z",
-          "comment": "27/32pkt",
-          "weight": 3
+          "value": "5",
+          "createdAt": "2026-12-10T21:10:37.597Z",
+          "comment": "",
+          "weight": 1
         }
       ]
     }
