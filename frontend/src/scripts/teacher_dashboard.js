@@ -24,6 +24,59 @@ const gradesDict = {
   6: 6,
 };
 
+const validGrades = [
+  "1",
+  "1+",
+  "2=",
+  "2-",
+  "2",
+  "2+",
+  "3=",
+  "3-",
+  "3",
+  "3+",
+  "4=",
+  "4-",
+  "4",
+  "4+",
+  "5=",
+  "5-",
+  "5",
+  "5+",
+  "6=",
+  "6",
+];
+
+const API_URL = "http://localhost:3000";
+
+async function apiRequest(endpoint, options = {}) {
+  const response = await fetch(`${API_URL}${endpoint}`, {
+    ...options,
+    headers: {
+      ...(options.body ? { "Content-Type": "application/json" } : {}),
+      ...options.headers,
+    },
+  });
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(data?.message || `API Error: ${response.status}`);
+  }
+
+  return data;
+}
+
+function parseNonNegativeInteger(value) {
+  const raw = String(value).trim();
+
+  if (!raw) return null;
+
+  const number = Number(raw);
+
+  return Number.isSafeInteger(number) && number >= 0 ? number : null;
+}
+
 /**
  * Ten skrypt odpowiada za panel nauczyciela - szkoły > klasy > dziennik zajęć (materiał + przebieg zajęć + oceny seryjne)
  */
@@ -68,17 +121,15 @@ export function renderDashboard(teacherId) {
       break;
     case "journal":
       console.log("Viewing class journal");
-      if (subject === "")
+      if (subject !== null)
         renderJournal(body, teacherId, schoolId, classId, subject);
-      else renderJournal(body, teacherId, schoolId, classId, subject);
+      else Toast.error("Błąd przedmiotu", 5000);
       break;
     default:
       renderDashboardPanel(body);
       return;
   }
 }
-
-const API_URL = "http://localhost:3000";
 
 function setBreadCrumbs(items = []) {
   const breadcrumbs = document.querySelector("#breadcrumbs");
@@ -141,24 +192,11 @@ async function renderSchools(body, teacherId) {
 }
 
 async function getTeacherSchools(teacherId) {
-  const response = await fetch(`${API_URL}/api/teachers/${teacherId}`);
-
-  if (!response.ok) {
-    Toast.error("Działanie nie powiodło się", 5000);
-    throw new Error("Nie udało się pobrać danych nauczyciela.");
-  }
-
-  const teacher = await response.json();
+  const teacher = await apiRequest(`/api/teachers/${teacherId}`);
 
   const schools = await Promise.all(
     teacher.result.schoolId.map(async (schoolId) => {
-      const schoolResponse = await fetch(`${API_URL}/api/schools/${schoolId}`);
-
-      if (!schoolResponse.ok) {
-        throw new Error(`Nie udało się pobrać szkoły o ID ${schoolId}.`);
-      }
-
-      return schoolResponse.json();
+      return apiRequest(`/api/schools/${schoolId}`);
     }),
   );
 
@@ -167,22 +205,9 @@ async function getTeacherSchools(teacherId) {
 
 async function renderClasses(body, teacherId, schoolId) {
   try {
-    const response = await fetch(`${API_URL}/api/schools/${schoolId}`);
+    const school = await apiRequest(`/api/schools/${schoolId}`);
 
-    if (!response.ok) {
-      Toast.error("Działanie nie powiodło się", 5000);
-      throw new Error("Nie udało się pobrać szkoły.");
-    }
-
-    const school = await response.json();
-
-    const subjectsResponse = await fetch(`${API_URL}/api/subjects`);
-
-    if (!subjectsResponse.ok) {
-      throw new Error("Nie udało się pobrać informacji o przedmiotach.");
-    }
-
-    const subjectsJson = await subjectsResponse.json();
+    const subjectsJson = await apiRequest(`/api/subjects`);
     const subjects = subjectsJson.result;
 
     setBreadCrumbs([
@@ -228,25 +253,24 @@ async function renderClasses(body, teacherId, schoolId) {
       body.appendChild(schoolContainer);
     });
   } catch (error) {
+    Toast.error("Nie udało się pobrać informacji o szkołach", 5000);
     console.error(error);
   }
 }
 
 async function getTeacherSchoolClasses(teacherId, schoolId) {
-  const response = await fetch(`${API_URL}/api/teachers/${teacherId}/classes`);
-
-  if (!response.ok) {
-    Toast.error("Działanie nie powiodło się", 5000);
-    throw new Error("Nie udało się pobrać danych.");
-  }
-
-  const result = await response.json();
+  const result = await apiRequest(`/api/teachers/${teacherId}/classes`);
 
   return result.result;
 }
 
 async function renderJournal(body, teacherId, schoolId, classId, subject) {
   const form = document.getElementById("assignmentForm");
+  if (!form) {
+    Toast.error("Wystąpił błąd", 5000);
+    return;
+  }
+
   form.elements["classIdInput"].value = classId;
 
   try {
@@ -268,7 +292,7 @@ async function renderJournal(body, teacherId, schoolId, classId, subject) {
     ]);
 
     // * RENDER * //
-    const gradesTableContainer = renderGradesTable(data.students);
+    const gradesTableContainer = renderGradesTable(data.students, subject);
 
     body.innerHTML = "Dziennik klasy";
 
@@ -278,7 +302,7 @@ async function renderJournal(body, teacherId, schoolId, classId, subject) {
   }
 }
 
-function renderGradesTable(students) {
+function renderGradesTable(students, subject) {
   const container = document.createElement("div");
   const table = document.createElement("table");
 
@@ -305,7 +329,7 @@ function renderGradesTable(students) {
   const tableBody = document.createElement("tbody");
 
   students.forEach((student, index) => {
-    tableBody.appendChild(renderStudentRow(student, index));
+    tableBody.appendChild(renderStudentRow(student, index, subject));
   });
 
   table.appendChild(tableBody);
@@ -337,7 +361,7 @@ function renderGradesTable(students) {
   return container;
 }
 
-function renderStudentRow(student, index) {
+function renderStudentRow(student, index, subject) {
   const row = document.createElement("tr");
 
   const semester1Grades = getSemesterGrades(student.grades, 1);
@@ -371,7 +395,7 @@ function renderStudentRow(student, index) {
 
   row.querySelectorAll(".open-grade-modal-btn")?.forEach((btn) => {
     btn.addEventListener("click", (e) =>
-      openGradeModal("Astronomia", student, e.target.dataset.semester),
+      openGradeModal(subject, student, e.target.dataset.semester),
     );
   });
 
@@ -383,39 +407,47 @@ function getSemesterGrades(grades, semester) {
 }
 
 function calculateAverage(grades) {
-  if (grades.length === 0) return null;
-
-  let totalWeight = 0;
   let weightedSum = 0;
+  let totalWeight = 0;
 
-  grades.forEach((grade) => {
+  for (const grade of grades) {
     const value = gradesDict[grade.value];
-    const weight = grade.assignment.weight;
+    const weight = Number(grade.assignment?.weight);
+
+    if (!Number.isFinite(value) || !Number.isFinite(weight) || weight < 0) {
+      continue;
+    }
 
     weightedSum += value * weight;
     totalWeight += weight;
 
-    grade.improvements.forEach((improvement) => {
+    for (const improvement of grade.improvements ?? []) {
       const improvementValue = gradesDict[improvement.value];
-      const improvementWeight = improvement.weight;
+      const improvementWeight = Number(improvement.weight);
+
+      if (
+        !Number.isFinite(improvementValue) ||
+        !Number.isFinite(improvementWeight) ||
+        improvementWeight < 0
+      ) {
+        continue;
+      }
 
       weightedSum += improvementValue * improvementWeight;
       totalWeight += improvementWeight;
-    });
-  });
+    }
+  }
 
-  if (totalWeight === 0) return null;
-
-  return weightedSum / totalWeight;
+  return totalWeight > 0 ? weightedSum / totalWeight : null;
 }
 
 function renderGrades(grades) {
   return grades
     .map((grade) => {
-      if (!grade.improvements || grade.improvements.length === 0) {
+      if (!grade.improvements?.length) {
         return renderSingleGrade(grade);
       }
-
+      ``;
       const improvementsHtml = grade.improvements
         .map((improvement, index) =>
           renderSingleGrade(
@@ -470,16 +502,9 @@ function formatAverage(average) {
 }
 
 async function getClassStudentsSubjectInfo(schoolId, classId, subject) {
-  const response = await fetch(
-    `http://localhost:3000/api/schools/${schoolId}/classes/${classId}/subjects/${subject}/full`,
+  const data = await apiRequest(
+    `/api/schools/${schoolId}/classes/${classId}/subjects/${subject}/full`,
   );
-
-  if (!response.ok) {
-    Toast.error("Działanie nie powiodło się", 5000);
-    throw new Error(`API Error: ${response.status}`);
-  }
-
-  const data = await response.json();
 
   return data.result;
 }
@@ -487,15 +512,11 @@ async function getClassStudentsSubjectInfo(schoolId, classId, subject) {
 /* * GRADING * */
 
 window.openGradeModal = async (subject, student, rawSemesterString) => {
-  const semester = Number(rawSemesterString);
-  const isSemesterValid =
-    rawSemesterString !== "" &&
-    Number.isInteger(semester) &&
-    (semester === 1 || semester === 2);
+  const semester = parseNonNegativeInteger(rawSemesterString);
 
-  if (!isSemesterValid) {
+  if (semester === null || ![1, 2].includes(semester)) {
     Toast.error("Nieprawidłowe dane", 5000);
-    console.error(`Semester value:`, semester);
+    console.error(`Nieprawidłowy numer semestru:`, semester);
     return;
   }
 
@@ -542,11 +563,8 @@ document
 document
   .querySelector("#btn-delete-grade")
   .addEventListener("click", async function () {
-    const rawGradeId = this.dataset.gradeId;
-    const gradeId = Number(rawGradeId);
-    const isGradeIdValid =
-      rawGradeId !== "" && Number.isInteger(gradeId) && gradeId >= 0;
-    if (!isGradeIdValid) {
+    const gradeId = parseNonNegativeInteger(this.dataset.gradeId);
+    if (gradeId === null) {
       Toast.error("Błąd danych", 5000);
       return;
     }
@@ -568,48 +586,17 @@ document
   .addEventListener("click", async function () {
     closeModal("gradeModal");
 
-    const rawGradeId = this.dataset.gradeId;
-    const gradeId = Number(rawGradeId);
-    const isGradeIdValid =
-      rawGradeId !== "" && Number.isInteger(gradeId) && gradeId >= 0;
-    if (!isGradeIdValid) {
+    const gradeId = parseNonNegativeInteger(this.dataset.gradeId);
+    if (gradeId === null) {
       Toast.error("Błąd danych", 5000);
       return;
     }
 
     try {
-      const response = await fetch(
-        `http://localhost:3000/api/grades/${gradeId}`,
-        {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        },
-      );
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        Toast.error("Działanie nie powiodło się", 5000);
-        throw new Error(errorData.message || `API Error: ${response.status}`);
-      }
-
-      const gradeDataResult = await response.json();
+      const gradeDataResult = await apiRequest(`/api/grades/${gradeId}`, {
+        method: "GET",
+      });
       const gradeData = gradeDataResult.result;
-
-      ///
-
-      /*const subjectsRes = await fetch(`http://localhost:3000/api/subjects`);
-
-      if (!subjectsRes.ok) {
-        const errorData = await subjectsRes.json();
-        throw new Error(
-          errorData.message || `API Error: ${subjectsRes.status}`,
-        );
-      }
-
-      const subjectsResult = await subjectsRes.json();
-      const subjects = subjectsResult.result;*/
 
       ///
 
@@ -623,8 +610,8 @@ document
       form.querySelector("#original-grade-weight").innerHTML =
         gradeData.assignment.weight;
       form.elements["subjectInput"].value = gradeData.assignment.subjectName;
-      //subjects[gradeData.assignment.subject];
     } catch (error) {
+      Toast.error("Nie udało się pobrać informacji o ocenie", 5000);
       console.error("Wystąpił błąd:", error);
     }
 
@@ -636,19 +623,13 @@ document
 document
   .querySelector("#btn-delete-improvement")
   .addEventListener("click", async function () {
-    const rawGradeId = this.dataset.gradeId;
-    const gradeId = Number(rawGradeId);
-    const isGradeIdValid =
-      rawGradeId !== "" && Number.isInteger(gradeId) && gradeId >= 0;
+    const gradeId = parseNonNegativeInteger(this.dataset.gradeId);
 
-    const rawImprovementIndex = this.dataset.improvementId;
-    const improvementIndex = Number(rawImprovementIndex);
-    const isImprovementIndexValid =
-      rawImprovementIndex !== "" &&
-      Number.isInteger(improvementIndex) &&
-      improvementIndex >= 0;
+    const improvementIndex = parseNonNegativeInteger(
+      this.dataset.improvementId,
+    );
 
-    if (!isGradeIdValid || !isImprovementIndexValid) {
+    if (gradeId === null || improvementIndex === null) {
       Toast.error("Błąd danych", 5000);
       return;
     }
@@ -669,44 +650,18 @@ document
   .addEventListener("submit", async (e) => {
     e.preventDefault();
 
-    const rawGradeId = e.target["gradeIdInput"].value.trim();
-    const gradeId = Number(rawGradeId);
-    const isGradeIdValid =
-      rawGradeId !== "" && Number.isInteger(gradeId) && gradeId >= 0;
-
-    const validGrades = [
-      "1",
-      "1+",
-      "2=",
-      "2-",
-      "2",
-      "2+",
-      "3=",
-      "3-",
-      "3",
-      "3+",
-      "4=",
-      "4-",
-      "4",
-      "4+",
-      "5=",
-      "5-",
-      "5",
-      "5+",
-      "6=",
-      "6",
-    ];
+    const gradeId = parseNonNegativeInteger(
+      e.target["gradeIdInput"].value.trim(),
+    );
 
     const newGradeInput = e.target["newGradeInput"].value.trim();
     const isGradeCorrect = validGrades.includes(newGradeInput);
 
-    const rawWeight = e.target["weightInput"].value.trim();
-    const weight = Number(rawWeight);
-    const isWeightValid =
-      rawWeight !== "" && Number.isInteger(weight) && weight >= 0;
+    const weight = parseNonNegativeInteger(
+      e.target["weightInput"].value.trim(),
+    );
 
-    if (!isGradeCorrect || !isGradeIdValid || !isWeightValid) {
-      console.log(gradeId, isGradeIdValid);
+    if (!isGradeCorrect || gradeId === null || weight === null) {
       Toast.error("Nieprawidłowe dane", 5000);
       return;
     }
@@ -721,22 +676,13 @@ document
 
     if (isEditingGrade === "false") {
       try {
-        const response = await fetch(
-          `http://localhost:3000/api/grades/${gradeId}/improvements`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify(improvementObject),
+        await apiRequest(`/api/grades/${gradeId}/improvements`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
           },
-        );
-
-        if (!response.ok) {
-          const errorData = await response.json();
-          Toast.error("Działanie nie powiodło się", 5000);
-          throw new Error(errorData.message || `API Error: ${response.status}`);
-        }
+          body: JSON.stringify(improvementObject),
+        });
 
         Toast.success("Pomyślnie dodano poprawę", 5000);
 
@@ -745,25 +691,23 @@ document
         //TODO: (teacherId)
         renderDashboard(0);
       } catch (error) {
+        Toast.error("Wystąpił błąd", 5000);
         console.error("Wystąpił błąd:", error);
         return false;
       }
     } else if (isEditingGrade === "true") {
-      const rawImprovementId = e.target["improvementIdInput"].value.trim();
-      const improvementId = Number(rawImprovementId);
-      const isImprovementValid =
-        rawImprovementId !== "" &&
-        Number.isInteger(improvementId) &&
-        improvementId >= 0;
+      const improvementId = parseNonNegativeInteger(
+        e.target["improvementIdInput"].value.trim(),
+      );
 
-      if (!isImprovementValid) {
+      if (improvementId === null) {
         Toast.error("Nieprawidłowe dane", 5000);
         return;
       }
 
       try {
-        const response = await fetch(
-          `http://localhost:3000/api/grades/${gradeId}/improvements/${improvementId}`,
+        await apiRequest(
+          `/api/grades/${gradeId}/improvements/${improvementId}`,
           {
             method: "PUT",
             headers: {
@@ -773,12 +717,6 @@ document
           },
         );
 
-        if (!response.ok) {
-          const errorData = await response.json();
-          Toast.error("Działanie nie powiodło się", 5000);
-          throw new Error(errorData.message || `API Error: ${response.status}`);
-        }
-
         Toast.success("Pomyślnie zmieniono poprawę", 5000);
 
         closeModal("improvementModal");
@@ -786,6 +724,7 @@ document
         //TODO: (teacherId)
         renderDashboard(0);
       } catch (error) {
+        Toast.error("Wystąpił błąd", 5000);
         console.error("Wystąpił błąd:", error);
         return false;
       }
@@ -794,26 +733,18 @@ document
 
 async function deleteGrade(gradeId) {
   try {
-    const response = await fetch(
-      `http://localhost:3000/api/grades/${gradeId}`,
-      {
-        method: "DELETE",
-        headers: {
-          "Content-Type": "application/json",
-        },
+    await apiRequest(`/api/grades/${gradeId}`, {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
       },
-    );
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      Toast.error("Działanie nie powiodło się", 5000);
-      throw new Error(errorData.message || `API Error: ${response.status}`);
-    }
+    });
 
     Toast.success("Pomyślnie usunięto ocenę", 5000);
 
     return true;
   } catch (error) {
+    Toast.error("Nie udało się usunąć oceny", 5000);
     console.error("Wystąpił błąd:", error);
     return false;
   }
@@ -821,8 +752,8 @@ async function deleteGrade(gradeId) {
 
 async function deleteImprovement(gradeId, improvementIndex) {
   try {
-    const response = await fetch(
-      `http://localhost:3000/api/grades/${gradeId}/improvements/${improvementIndex}`,
+    await apiRequest(
+      `/api/grades/${gradeId}/improvements/${improvementIndex}`,
       {
         method: "DELETE",
         headers: {
@@ -831,16 +762,11 @@ async function deleteImprovement(gradeId, improvementIndex) {
       },
     );
 
-    if (!response.ok) {
-      const errorData = await response.json();
-      Toast.error("Działanie nie powiodło się", 5000);
-      throw new Error(errorData.message || `API Error: ${response.status}`);
-    }
-
     Toast.success("Pomyślnie usunięto poprawę oceny", 5000);
 
     return true;
   } catch (error) {
+    Toast.error("Nie udało się usunąć poprawy oceny", 5000);
     console.error("Wystąpił błąd:", error);
     return false;
   }
@@ -849,45 +775,20 @@ async function deleteImprovement(gradeId, improvementIndex) {
 document.querySelector("#gradeForm").addEventListener("submit", async (e) => {
   e.preventDefault();
 
-  const rawStudentId = e.target["studentIdInput"].value.trim();
-  const studentId = Number(rawStudentId);
-  const isStudentValid =
-    rawStudentId !== "" && Number.isInteger(studentId) && studentId >= 0;
+  const studentId = parseNonNegativeInteger(
+    e.target["studentIdInput"].value.trim(),
+  );
 
-  const validGrades = [
-    "1",
-    "1+",
-    "2=",
-    "2-",
-    "2",
-    "2+",
-    "3=",
-    "3-",
-    "3",
-    "3+",
-    "4=",
-    "4-",
-    "4",
-    "4+",
-    "5=",
-    "5-",
-    "5",
-    "5+",
-    "6=",
-    "6",
-  ];
   const isGradeCorrect = validGrades.includes(
     e.target["gradeInput"].value.trim(),
   );
 
-  const rawAssignmentId = e.target["assignmentInput"].value.trim();
-  const assignmentId = Number(rawAssignmentId);
-  const isAssignmentValid =
-    rawAssignmentId !== "" &&
-    Number.isInteger(assignmentId) &&
-    assignmentId >= 0;
+  const assignmentId = parseNonNegativeInteger(
+    e.target["assignmentInput"].value.trim(),
+  );
 
-  const verification = isStudentValid && isGradeCorrect && isAssignmentValid;
+  const verification =
+    studentId !== null && isGradeCorrect && assignmentId !== null;
 
   if (!verification) {
     Toast.error("Nieprawidłowe dane", 5000);
@@ -907,43 +808,24 @@ document.querySelector("#gradeForm").addEventListener("submit", async (e) => {
         ],
       };
 
-      const response = await fetch(
-        `http://localhost:3000/api/assignments/${assignmentId}/grades`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(gradeObject),
+      await apiRequest(`/api/assignments/${assignmentId}/grades`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
         },
-      );
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        Toast.error("Działanie nie powiodło się", 5000);
-        throw new Error(errorData.message || `API Error: ${response.status}`);
-      }
+        body: JSON.stringify(gradeObject),
+      });
 
       Toast.success("Pomyślnie dodano ocenę", 5000);
     } //EDIT GRADE
     else if (e.target["isEditingGrade"].value.trim() === "true") {
-      const rawGradeId = e.target["gradeIdInput"].value.trim();
-      const gradeId = Number(rawGradeId);
-      if (rawGradeId === "" || !Number.isInteger(gradeId) || gradeId < 0) {
-        Toast.error("Nieprawidłowe dane", 5000);
-        return;
-      }
+      const gradeId = parseNonNegativeInteger(
+        e.target["gradeIdInput"].value.trim(),
+      );
 
-      const rawAssignmentId = e.target["assignmentInput"].value.trim();
-      const assignmentId = Number(rawAssignmentId);
-      if (
-        assignmentId === "" ||
-        !Number.isInteger(assignmentId) ||
-        assignmentId < 0
-      ) {
-        Toast.error("Nieprawidłowe dane", 5000);
-        return;
-      }
+      const assignmentId = parseNonNegativeInteger(
+        e.target["assignmentInput"].value.trim(),
+      );
 
       const gradeObject = {
         value: e.target["gradeInput"].value.trim(),
@@ -951,27 +833,18 @@ document.querySelector("#gradeForm").addEventListener("submit", async (e) => {
         assignmentId,
       };
 
-      if (!verification) {
+      if (gradeId === null || assignmentId === null) {
         Toast.error("Nieprawidłowe dane", 5000);
         return;
       }
 
-      const response = await fetch(
-        `http://localhost:3000/api/grades/${gradeId}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(gradeObject),
+      await apiRequest(`/api/grades/${gradeId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
         },
-      );
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        Toast.error("Działanie nie powiodło się", 5000);
-        throw new Error(errorData.message || `API Error: ${response.status}`);
-      }
+        body: JSON.stringify(gradeObject),
+      });
 
       Toast.success("Pomyślnie zaktualizowano ocenę", 5000);
     }
@@ -982,6 +855,7 @@ document.querySelector("#gradeForm").addEventListener("submit", async (e) => {
     //TODO: (teacherId)
     renderDashboard(0);
   } catch (error) {
+    Toast.error("Nie udało się dodać oceny", 5000);
     console.error("Wystąpił błąd:", error);
   }
 });
@@ -989,7 +863,7 @@ document.querySelector("#gradeForm").addEventListener("submit", async (e) => {
 window.editGrade = async (gradeId, improvementIndex = null) => {
   /// get grade info
 
-  const gradeRes = await fetch(`http://localhost:3000/api/grades/${gradeId}`);
+  const gradeRes = await fetch(`${API_URL}/api/grades/${gradeId}`);
 
   if (!gradeRes.ok) {
     const errorData = await gradeRes.json();
@@ -1074,16 +948,9 @@ window.editGrade = async (gradeId, improvementIndex = null) => {
 /* * ASSIGNMENTS * */
 
 async function renderAssignmentsSelect(classId, semester) {
-  const assignmentsRes = await fetch(
-    `http://localhost:3000/api/classes/${classId}/assignments/${semester}`,
+  const assignments = await apiRequest(
+    `/api/classes/${classId}/assignments/${semester}`,
   );
-
-  if (!assignmentsRes.ok) {
-    const errorData = await assignmentsRes.json();
-    throw new Error(errorData.message || `API Error: ${assignmentsRes.status}`);
-  }
-
-  const assignments = await assignmentsRes.json();
 
   ///
 
@@ -1108,38 +975,35 @@ async function renderAssignmentsSelect(classId, semester) {
   });
 
   assignmentSelect.value = "";
-
-  assignmentSelect.addEventListener("change", function (e) {
-    if (e.target.value === "") return;
-
-    const rawWeight = e.target.selectedOptions[0].dataset.weight;
-    const weight = Number(rawWeight);
-    const isWeightValid =
-      rawWeight !== "" && Number.isInteger(weight) && weight >= 0;
-    if (!isWeightValid) {
-      Toast.error("Incorrect data", 5000);
-
-      form.elements["weightInput"].value = "-";
-      return;
-    }
-
-    form.elements["weightInput"].value = weight;
-  });
 }
+
+const assignmentSelect =
+  document.getElementById("gradeForm").elements["assignmentInput"];
+
+assignmentSelect.addEventListener("change", function () {
+  if (this.value === "") return;
+
+  const weight = parseNonNegativeInteger(
+    this.selectedOptions[0].dataset.weight,
+  );
+
+  const form = this.form;
+
+  if (weight === null) {
+    Toast.error("Nieprawidłowe dane", 5000);
+    form.elements["weightInput"].value = "";
+    return;
+  }
+
+  form.elements["weightInput"].value = weight;
+});
 
 window.addAssignment = async (subject) => {
   const form = document.getElementById("assignmentForm");
   form.reset();
   form.elements["subjectInput"].value = subject;
 
-  const response = await fetch(`http://localhost:3000/api/grade-types`);
-
-  if (!response.ok) {
-    Toast.error("Działanie nie powiodło się", 5000);
-    throw new Error(`API Error: ${response.status}`);
-  }
-
-  const gradeTypes = await response.json();
+  const gradeTypes = await apiRequest(`/api/grade-types`);
 
   const categories = Object.entries(gradeTypes.result);
 
@@ -1159,17 +1023,15 @@ document
   .addEventListener("submit", async (e) => {
     e.preventDefault();
 
-    const rawWeight = e.target["weightInput"].value.trim();
-    const weight = Number(rawWeight);
-    const isWeightValid =
-      rawWeight !== "" && Number.isInteger(weight) && weight >= 0;
+    const weight = parseNonNegativeInteger(
+      e.target["weightInput"].value.trim(),
+    );
 
-    const rawclassId = e.target["classIdInput"].value.trim();
-    const classId = Number(rawclassId);
-    const isClassIdValid =
-      rawclassId !== "" && Number.isInteger(classId) && classId >= 0;
+    const classId = parseNonNegativeInteger(
+      e.target["classIdInput"].value.trim(),
+    );
 
-    const verification = isWeightValid && isClassIdValid;
+    const verification = weight !== null && classId !== null;
 
     if (!verification) {
       Toast.error("Nieprawidłowe dane", 5000);
@@ -1177,13 +1039,7 @@ document
     }
 
     try {
-      const response = await fetch("http://localhost:3000/api/subjects");
-      if (!response.ok) {
-        Toast.error("Działanie nie powiodło się", 5000);
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      const data = await response.json();
+      const data = await apiRequest(`/api/subjects`);
       const subjects = data.result;
 
       // NEW ASSIGNMENT
@@ -1194,12 +1050,11 @@ document
             label.toLowerCase() === subjectRaw.trim().toLowerCase(),
         );
 
-        const semesterRaw = e.target["semesterInput"].value.trim();
-        const semester = Number(semesterRaw);
-        const isSemesterValid =
-          semesterRaw !== "" && Number.isInteger(semester) && semester >= 0;
+        const semester = parseNonNegativeInteger(
+          e.target["semesterInput"].value.trim(),
+        );
 
-        if (!isSemesterValid) {
+        if (semester === null) {
           Toast.error("Nieprawidłowe dane", 5000);
           return;
         }
@@ -1214,8 +1069,10 @@ document
           semester,
         };
 
+        // cannot use apiResponse because of 409
+
         const response = await fetch(
-          `http://localhost:3000/api/classes/${classId}/assignments`,
+          `${API_URL}/api/classes/${classId}/assignments`,
           {
             method: "POST",
             headers: {
@@ -1247,6 +1104,7 @@ document
       //TODO: (teacherId)
       //renderDashboard(0);
     } catch (error) {
+      Toast.error("Wystąpił błąd", 5000);
       console.error("Wystąpił błąd:", error);
     }
   });
