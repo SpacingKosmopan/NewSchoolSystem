@@ -334,13 +334,15 @@ function renderGradesTable(classId, students, subject) {
           <button type="button" class="add-grade-btn" data-grade-add-type="multiple" data-semester="1" data-class-id="${classId}">+</button>
         </th>
         <th>Okres 1</th>
-        <th>Podsumowanie</th>
+        <th>Średnia</th>
+        <th colspan="2">Podsumowanie</th>
         <th title="Dodaj oceny seryjnie - okres 2">
           <button type="button" class="add-grade-btn" data-grade-add-type="multiple" data-semester="2" data-class-id="${classId}">+</button>
         </th>
         <th>Okres 2</th>
-        <th>Podsumowanie</th>
-        <th>Średnia roczna</th>
+        <th>Średnia</th>
+        <th>Roczna</th>
+        <th colspan="2">Podsumowanie</th>
       </tr>
     </thead>
   `;
@@ -393,6 +395,11 @@ function renderGradesTable(classId, students, subject) {
   return container;
 }
 
+function getFinalGradeElement(value) {
+  if (value === null || value === undefined) return "<button>+</button>";
+  else return value;
+}
+
 function renderStudentRow(student, index, subject) {
   const row = document.createElement("tr");
 
@@ -407,22 +414,60 @@ function renderStudentRow(student, index, subject) {
     ...semester2Grades,
   ]);
 
+  console.log({ finalGrades: student.finalGrades });
+  const semester1FinalGrade =
+    student.finalGrades.find((grade) => grade.semester === 1) || null;
+  const semester2FinalGrade =
+    student.finalGrades.find((grade) => grade.semester === 2) || null;
+
   row.innerHTML = `
     <td>${index + 1}</td>
     <td>${student.lastName} ${student.firstName}</td>
-    <td 
-      title="Dodaj pojedynczą ocenę - okres 1">
-        <button type="button" class="add-grade-btn" data-grade-add-type="single" data-semester="1" data-student-id="${student.id}">+</button>
+
+    <td title="Dodaj pojedynczą ocenę - okres 1">
+      <button
+        type="button"
+        class="add-grade-btn"
+        data-grade-add-type="single"
+        data-semester="1"
+        data-student-id="${student.id}"
+        data-final-grade-id="${semester1FinalGrade?.id ?? ""}"
+      >+</button>
     </td>
+
     <td>${renderGrades(semester1Grades)}</td>
     <td>${formatAverage(semester1Average)}</td>
-    <td 
-      title="Dodaj pojedynczą ocenę - okres 2">
-        <button type="button" class="add-grade-btn" data-grade-add-type="single" data-semester="2" data-student-id="${student.id}">+</button>
+
+    <td>${getFinalGradeElement(semester1FinalGrade?.predicted?.value)}</td>
+
+    <td>${
+      semester1FinalGrade?.predicted?.value
+        ? getFinalGradeElement(semester1FinalGrade?.final?.value)
+        : "-"
+    }</td>
+
+    <td title="Dodaj pojedynczą ocenę - okres 2">
+      <button
+        type="button"
+        class="add-grade-btn"
+        data-grade-add-type="single"
+        data-semester="2"
+        data-student-id="${student.id}"
+        data-final-grade-id="${semester2FinalGrade?.id ?? ""}"
+      >+</button>
     </td>
+
     <td>${renderGrades(semester2Grades)}</td>
     <td>${formatAverage(semester2Average)}</td>
     <td>${formatAverage(yearAverage)}</td>
+
+    <td>${getFinalGradeElement(semester2FinalGrade?.predicted?.value)}</td>
+
+    <td>${
+      semester2FinalGrade?.predicted?.value
+        ? getFinalGradeElement(semester2FinalGrade?.final?.value)
+        : "-"
+    }</td>
   `;
 
   return row;

@@ -7,9 +7,7 @@
         "city": "Kraków",
         "street": "ul. Mikołaja Kopernika 68r"
       },
-      "schoolYears": [
-        "2026/2027"
-      ]
+      "schoolYears": ["2026/2027"]
     }
   ],
   "teachers": [
@@ -19,12 +17,8 @@
       "lastName": "Nosacz",
       "title": "mgr",
       "email": "j.nosacz@szkola.pl",
-      "schoolId": [
-        0
-      ],
-      "subjects": [
-        "ASTRONOMY"
-      ]
+      "schoolId": [0],
+      "subjects": ["ASTRONOMY"]
     }
   ],
   "subjects": {
@@ -214,6 +208,57 @@
           "status": "PRESENT"
         }
       ]
+    }
+  ],
+  "finalGrades": [
+    {
+      "id": 0,
+      "studentId": 0,
+      "subject": "ASTRONOMY",
+      "schoolYear": "2026/2027",
+      "semester": 1,
+
+      "predicted": {
+        "value": "4",
+        "createdAt": "2026-12-12T10:00:00.000Z",
+        "comment": ""
+      },
+
+      "final": {
+        "value": "5",
+        "createdAt": "2027-01-15T10:00:00.000Z",
+        "comment": ""
+      }
+    },
+    {
+      "id": 1,
+      "studentId": 0,
+      "subject": "ASTRONOMY",
+      "schoolYear": "2026/2027",
+      "semester": 2,
+
+      "predicted": {
+        "value": "1",
+        "createdAt": "2026-12-12T10:00:00.000Z",
+        "comment": ""
+      },
+
+      "final": null
+    },
+    {
+      "id": 2,
+      "studentId": 1,
+      "subject": "ASTRONOMY",
+      "schoolYear": "2026/2027",
+      "semester": 1,
+
+      "predicted": {
+        "value": "4",
+        "createdAt": "2026-12-12T10:00:00.000Z",
+        "comment": ""
+      },
+
+      "final": null
     }
   ]
 }
