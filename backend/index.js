@@ -46,6 +46,7 @@ function validSemester(semester) {}
 
 function validGrade(value) {
   return [
+    "0",
     "1",
     "1+",
     "2=",

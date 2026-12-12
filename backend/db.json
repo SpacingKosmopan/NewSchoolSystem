@@ -141,89 +141,23 @@
     {
       "id": 0,
       "classId": 0,
-      "title": "Kartkówka - równania liniowe",
+      "title": "Aktywność",
       "subject": "ASTRONOMY",
-      "type": "QUIZ",
-      "short": "k1",
+      "type": "ACTIVITY",
+      "short": "akt",
       "weight": 1,
-      "color": "#d22",
+      "color": "#13e764",
       "semester": 1
     },
     {
       "id": 1,
       "classId": 0,
-      "title": "Sprawdzian - kombinatoryka",
-      "subject": "ASTRONOMY",
-      "type": "TEST",
-      "short": "s1",
-      "weight": 3,
-      "color": "#d22",
-      "semester": 2
-    },
-    {
-      "id": 2,
-      "classId": 0,
-      "title": "Rolnictwo",
-      "subject": "ASTRONOMY",
-      "type": "TEST",
-      "short": "S2",
-      "weight": 3,
-      "color": "#00ff2a",
-      "semesterNum": 1
-    },
-    {
-      "id": 3,
-      "classId": 0,
-      "title": "Rolnictwo",
-      "subject": "ASTRONOMY",
-      "type": "TEST",
-      "short": "S3",
-      "weight": 3,
-      "color": "#11ff00",
-      "semester": 1
-    },
-    {
-      "id": 4,
-      "classId": 0,
-      "title": "Życie gwiazd",
-      "subject": "ASTRONOMY",
-      "type": "TEST",
-      "short": "S9",
-      "weight": 3,
-      "color": "#8c00ff",
-      "semester": 1
-    },
-    {
-      "id": 5,
-      "classId": 0,
-      "title": "Czarne dziury",
-      "subject": "ASTRONOMY",
-      "type": "QUIZ",
-      "short": "K2",
-      "weight": 1,
-      "color": "#93258a",
-      "semester": 1
-    },
-    {
-      "id": 6,
-      "classId": 0,
       "title": "Ewolucja gwiazd",
       "subject": "ASTRONOMY",
-      "type": "QUIZ",
-      "short": "K3",
-      "weight": 1,
-      "color": "#ffffff",
-      "semester": 2
-    },
-    {
-      "id": 7,
-      "classId": 0,
-      "title": "blank white",
-      "subject": "ASTRONOMY",
-      "type": "ACTIVITY",
-      "short": "bw",
-      "weight": 1,
-      "color": "#ffffff",
+      "type": "TEST",
+      "short": "S1",
+      "weight": 3,
+      "color": "#ff0000",
       "semester": 1
     }
   ],
@@ -232,17 +166,35 @@
       "id": 0,
       "studentId": 0,
       "assignmentId": 0,
-      "value": 3,
-      "comment": "Błędy rachunkowe",
-      "createdAt": "2026-11-20T08:35:00.000Z",
+      "value": "5",
+      "comment": "+++",
+      "createdAt": "2026-12-12T11:37:16.275Z",
+      "improvements": []
+    },
+    {
+      "id": 1,
+      "studentId": 0,
+      "assignmentId": 1,
+      "value": "2",
+      "comment": "8/20p",
+      "createdAt": "2026-12-12T11:39:05.641Z",
       "improvements": [
         {
-          "value": "5",
-          "createdAt": "2026-12-10T21:10:37.597Z",
-          "comment": "",
-          "weight": 1
+          "value": "4",
+          "createdAt": "2026-12-12T11:40:03.104Z",
+          "comment": "14/20p",
+          "weight": 3
         }
       ]
+    },
+    {
+      "id": 2,
+      "studentId": 1,
+      "assignmentId": 1,
+      "value": "3",
+      "comment": "12/20p",
+      "createdAt": "2026-12-12T11:39:05.641Z",
+      "improvements": []
     }
   ],
   "attendanceStatuses": {

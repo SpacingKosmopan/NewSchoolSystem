@@ -1,30 +1,32 @@
 import { Toast } from "./toast_notification.js";
 
-const gradesDict = {
-  1: 1,
-  "1+": 1.25,
-  "2=": 1.5,
-  "2-": 1.75,
-  2: 2,
-  "2+": 2.25,
-  "3=": 2.5,
-  "3-": 2.75,
-  3: 3,
-  "3+": 3.25,
-  "4=": 3.5,
-  "4-": 3.75,
-  4: 4,
-  "4+": 4.25,
-  "5=": 4.5,
-  "5-": 4.75,
-  5: 5,
-  "5+": 5.25,
-  "6=": 5.5,
-  "6-": 5.75,
-  6: 6,
-};
+const gradesDict = new Map([
+  ["0", 0],
+  ["1", 1],
+  ["1+", 1.25],
+  ["2=", 1.5],
+  ["2-", 1.75],
+  ["2", 2],
+  ["2+", 2.25],
+  ["3=", 2.5],
+  ["3-", 2.75],
+  ["3", 3],
+  ["3+", 3.25],
+  ["4=", 3.5],
+  ["4-", 3.75],
+  ["4", 4],
+  ["4+", 4.25],
+  ["5=", 4.5],
+  ["5-", 4.75],
+  ["5", 5],
+  ["5+", 5.25],
+  ["6=", 5.5],
+  ["6-", 5.75],
+  ["6", 6],
+]);
 
 const validGrades = [
+  "0",
   "1",
   "1+",
   "2=",
@@ -75,6 +77,19 @@ function parseNonNegativeInteger(value) {
   const number = Number(raw);
 
   return Number.isSafeInteger(number) && number >= 0 ? number : null;
+}
+
+function getContrastYIQ(hexColor) {
+  const hex = hexColor.replace("#", "");
+
+  const r = parseInt(hex.substring(0, 2), 16);
+  const g = parseInt(hex.substring(2, 4), 16);
+  const b = parseInt(hex.substring(4, 6), 16);
+
+  // Obliczenie postrzeganej jasności (wagi uwzględniają czułość ludzkiego oka)
+  const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+
+  return yiq >= 128 ? "#000000" : "#FFFFFF";
 }
 
 /**
@@ -292,7 +307,11 @@ async function renderJournal(body, teacherId, schoolId, classId, subject) {
     ]);
 
     // * RENDER * //
-    const gradesTableContainer = renderGradesTable(data.students, subject);
+    const gradesTableContainer = renderGradesTable(
+      classId,
+      data.students,
+      subject,
+    );
 
     body.innerHTML = "Dziennik klasy";
 
@@ -302,7 +321,7 @@ async function renderJournal(body, teacherId, schoolId, classId, subject) {
   }
 }
 
-function renderGradesTable(students, subject) {
+function renderGradesTable(classId, students, subject) {
   const container = document.createElement("div");
   const table = document.createElement("table");
 
@@ -312,12 +331,12 @@ function renderGradesTable(students, subject) {
         <th>Nr</th>
         <th>Nazwisko i imię</th>
         <th title="Dodaj oceny seryjnie - okres 1">
-          <button type="button" class="add-grade-btn" data-grade-add-type="multiple" data-semester="1">+</button>
+          <button type="button" class="add-grade-btn" data-grade-add-type="multiple" data-semester="1" data-class-id="${classId}">+</button>
         </th>
         <th>Okres 1</th>
         <th>Podsumowanie</th>
         <th title="Dodaj oceny seryjnie - okres 2">
-          <button type="button" class="add-grade-btn" data-grade-add-type="multiple" data-semester="2">+</button>
+          <button type="button" class="add-grade-btn" data-grade-add-type="multiple" data-semester="2" data-class-id="${classId}">+</button>
         </th>
         <th>Okres 2</th>
         <th>Podsumowanie</th>
@@ -343,10 +362,6 @@ function renderGradesTable(students, subject) {
       const improvementId = gradeElement.dataset.improvementId;
 
       editGrade(gradeId, improvementId);
-
-      console.log(
-        `Kliknięto ocenę: ${gradeElement.textContent} - #${gradeId} - improvement #${improvementId || "none"}`,
-      );
     }
 
     ///
@@ -354,7 +369,24 @@ function renderGradesTable(students, subject) {
     const addGradeBtn = event.target.closest(".add-grade-btn");
     if (addGradeBtn && container.contains(addGradeBtn)) {
       const addType = addGradeBtn.dataset.gradeAddType; // "multiple" | "single"
-      const semester = addGradeBtn.dataset.semester;
+      const semester = parseNonNegativeInteger(addGradeBtn.dataset.semester);
+      const studentId = parseNonNegativeInteger(addGradeBtn.dataset.studentId);
+      const classId = parseNonNegativeInteger(addGradeBtn.dataset.classId);
+
+      if (
+        (addType === "single" && studentId === null) ||
+        (addType === "multiple" && classId === null) ||
+        semester === null
+      ) {
+        Toast.error("Błąd danych", 5000);
+        return;
+      }
+
+      if (addType === "single") {
+        openGradeModal(subject, studentId, semester);
+      } else if (addType === "multiple") {
+        openMultGradingModal(subject, classId, semester);
+      }
     }
   });
 
@@ -380,24 +412,18 @@ function renderStudentRow(student, index, subject) {
     <td>${student.lastName} ${student.firstName}</td>
     <td 
       title="Dodaj pojedynczą ocenę - okres 1">
-        <button type="button" class="open-grade-modal-btn" data-semester="1">+</button>
+        <button type="button" class="add-grade-btn" data-grade-add-type="single" data-semester="1" data-student-id="${student.id}">+</button>
     </td>
     <td>${renderGrades(semester1Grades)}</td>
     <td>${formatAverage(semester1Average)}</td>
     <td 
       title="Dodaj pojedynczą ocenę - okres 2">
-        <button type="button" class="open-grade-modal-btn" data-semester="2">+</button>
+        <button type="button" class="add-grade-btn" data-grade-add-type="single" data-semester="2" data-student-id="${student.id}">+</button>
     </td>
     <td>${renderGrades(semester2Grades)}</td>
     <td>${formatAverage(semester2Average)}</td>
     <td>${formatAverage(yearAverage)}</td>
   `;
-
-  row.querySelectorAll(".open-grade-modal-btn")?.forEach((btn) => {
-    btn.addEventListener("click", (e) =>
-      openGradeModal(subject, student, e.target.dataset.semester),
-    );
-  });
 
   return row;
 }
@@ -411,10 +437,15 @@ function calculateAverage(grades) {
   let totalWeight = 0;
 
   for (const grade of grades) {
-    const value = gradesDict[grade.value];
+    const value = gradesDict.get(String(grade.value));
     const weight = Number(grade.assignment?.weight);
 
-    if (!Number.isFinite(value) || !Number.isFinite(weight) || weight < 0) {
+    if (
+      !Number.isFinite(value) ||
+      !Number.isFinite(weight) ||
+      weight < 0 ||
+      value === 0
+    ) {
       continue;
     }
 
@@ -422,7 +453,7 @@ function calculateAverage(grades) {
     totalWeight += weight;
 
     for (const improvement of grade.improvements ?? []) {
-      const improvementValue = gradesDict[improvement.value];
+      const improvementValue = gradesDict.get(String(improvement.value));
       const improvementWeight = Number(improvement.weight);
 
       if (
@@ -462,19 +493,6 @@ function renderGrades(grades) {
     .join("");
 }
 
-function getContrastYIQ(hexColor) {
-  const hex = hexColor.replace("#", "");
-
-  const r = parseInt(hex.substring(0, 2), 16);
-  const g = parseInt(hex.substring(2, 4), 16);
-  const b = parseInt(hex.substring(4, 6), 16);
-
-  // Obliczenie postrzeganej jasności (wagi uwzględniają czułość ludzkiego oka)
-  const yiq = (r * 299 + g * 587 + b * 114) / 1000;
-
-  return yiq >= 128 ? "#000000" : "#FFFFFF";
-}
-
 function renderSingleGrade(grade, improvementId = null) {
   return (
     `<div 
@@ -511,14 +529,9 @@ async function getClassStudentsSubjectInfo(schoolId, classId, subject) {
 
 /* * GRADING * */
 
-window.openGradeModal = async (subject, student, rawSemesterString) => {
-  const semester = parseNonNegativeInteger(rawSemesterString);
-
-  if (semester === null || ![1, 2].includes(semester)) {
-    Toast.error("Nieprawidłowe dane", 5000);
-    console.error(`Nieprawidłowy numer semestru:`, semester);
-    return;
-  }
+async function openGradeModal(subject, studentId, semester) {
+  const studentResult = await apiRequest(`/api/students/${studentId}`);
+  const student = studentResult.result;
 
   ///
 
@@ -543,7 +556,130 @@ window.openGradeModal = async (subject, student, rawSemesterString) => {
     `Nowa ocena -
           <p id="grade-receiver" style="display: inline">${student.lastName} ${student.firstName}</p>`;
   openModal("gradeModal");
-};
+}
+
+async function openMultGradingModal(subject, classId, semester) {
+  const classResult = await apiRequest(`/api/classes/${classId}/students`);
+  const students = classResult.result;
+
+  console.log({ students });
+
+  ///
+
+  const form = document.getElementById("multGradingForm");
+  form.reset();
+
+  form.elements["semesterInput"].value = semester;
+
+  await renderAssignmentsSelect(classId, semester);
+
+  ///
+
+  const multGradingTable = document.querySelector("#mult-grading-table tbody");
+  if (!multGradingTable) {
+    Toast.error("Błąd wczytywania", 5000);
+    return;
+  }
+
+  multGradingTable.innerHTML = ``;
+
+  students.forEach((student, index) => {
+    multGradingTable.insertAdjacentHTML(
+      "beforeend",
+      `<tr>
+        <td>${index + 1}</td>
+        <td>${student.lastName} ${student.firstName}</td>
+        <td>
+          <select 
+            class="grade-input-select" 
+            name="student-${student.id}-grade-input" 
+            data-student-id="${student.id}">
+          </select>
+        </td>
+        <td>
+          <input type="text"
+            name="student-${student.id}-comment-input" 
+            data-student-id="${student.id}"
+          />
+        </td>
+      </tr>`,
+    );
+  });
+
+  renderGradeInputSelects();
+
+  openModal("multGradingModal");
+}
+
+document
+  .getElementById("multGradingForm")
+  .addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(e.target);
+
+    const assignmentId = parseNonNegativeInteger(
+      formData.get("assignmentInput2"),
+    );
+    if (assignmentId === null) {
+      Toast.error("Nieprawidłowe dane");
+      return;
+    }
+
+    const gradesObject = {
+      grades: [],
+    };
+
+    for (const [name, value] of formData.entries()) {
+      const match = name.match(/^student-(\d+)-(grade|comment)-input$/);
+
+      if (!match) continue;
+
+      const [, studentId, field] = match;
+
+      let studentGrade = gradesObject.grades.find(
+        (grade) => grade.studentId === Number(studentId),
+      );
+
+      if (!studentGrade) {
+        studentGrade = {
+          studentId: Number(studentId),
+          value: "",
+          comment: "",
+        };
+
+        gradesObject.grades.push(studentGrade);
+      }
+
+      if (field === "grade") {
+        studentGrade.value = value;
+      }
+
+      if (field === "comment") {
+        studentGrade.comment = value;
+      }
+    }
+
+    gradesObject.grades = gradesObject.grades.filter((grade) =>
+      validGrades.includes(grade.value),
+    );
+
+    console.log(gradesObject);
+
+    await apiRequest(`/api/assignments/${assignmentId}/grades`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(gradesObject),
+    });
+
+    Toast.success(`Pomyślnie dodano ${gradesObject.grades.length} ocen`, 5000);
+
+    closeModal("multGradingModal");
+
+    renderDashboard(0);
+  });
 
 window.openModal = (modalId) => {
   document.getElementById(modalId).style.display = "flex";
@@ -952,13 +1088,17 @@ async function renderAssignmentsSelect(classId, semester) {
     `/api/classes/${classId}/assignments/${semester}`,
   );
 
-  ///
-
   const form = document.getElementById("gradeForm");
+  const form2 = document.getElementById("multGradingForm");
 
-  const assignmentSelect = form.elements["assignmentInput"];
+  const assignmentSelect = form?.elements["assignmentInput"];
+  const assignmentSelect2 = form2?.elements["assignmentInput2"];
 
-  assignmentSelect.innerHTML = '<option value="">Wybierz temat</option>';
+  if (!assignmentSelect && !assignmentSelect2) return;
+
+  const defaultOptionHTML = '<option value="">Wybierz temat</option>';
+  if (assignmentSelect) assignmentSelect.innerHTML = defaultOptionHTML;
+  if (assignmentSelect2) assignmentSelect2.innerHTML = defaultOptionHTML;
 
   assignments.result?.forEach((assignment) => {
     const option = new Option(
@@ -966,21 +1106,61 @@ async function renderAssignmentsSelect(classId, semester) {
       assignment.id,
     );
 
+    const bgColor = assignment.color || "#ffffff";
     option.dataset.weight = assignment.weight;
+    option.style.backgroundColor = bgColor;
+    option.style.color = getContrastYIQ(bgColor);
 
-    option.style.backgroundColor = assignment.color || "#ffffff";
-    option.style.color = getContrastYIQ(assignment.color || "#ffffff");
-
-    assignmentSelect.add(option);
+    if (assignmentSelect) {
+      assignmentSelect.add(option);
+    }
+    if (assignmentSelect2) {
+      assignmentSelect2.add(option.cloneNode(true));
+    }
   });
 
-  assignmentSelect.value = "";
+  if (assignmentSelect) assignmentSelect.value = "";
+  if (assignmentSelect2) assignmentSelect2.value = "";
+}
+
+function renderGradeInputSelects() {
+  document.querySelectorAll(".grade-input-select").forEach((select) => {
+    select.innerHTML = '<option value="">Wybierz ocenę</option>';
+
+    gradesDict.forEach((value, grade) => {
+      const option = new Option(`${grade}`, grade);
+
+      select.add(option);
+    });
+
+    select.value = "";
+  });
 }
 
 const assignmentSelect =
   document.getElementById("gradeForm").elements["assignmentInput"];
+const assignmentSelect2 =
+  document.getElementById("multGradingForm").elements["assignmentInput2"];
 
 assignmentSelect.addEventListener("change", function () {
+  if (this.value === "") return;
+
+  const weight = parseNonNegativeInteger(
+    this.selectedOptions[0].dataset.weight,
+  );
+
+  const form = this.form;
+
+  if (weight === null) {
+    Toast.error("Nieprawidłowe dane", 5000);
+    form.elements["weightInput"].value = "";
+    return;
+  }
+
+  form.elements["weightInput"].value = weight;
+});
+
+assignmentSelect2.addEventListener("change", function () {
   if (this.value === "") return;
 
   const weight = parseNonNegativeInteger(

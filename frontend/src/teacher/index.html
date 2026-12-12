@@ -379,6 +379,58 @@
       </div>
     </div>
 
+    <!-- MULT GRADING -->
+    <div class="modal-overlay" id="multGradingModal">
+      <div class="modal-box">
+        <h3 id="modalTitle">Wstaw oceny seryjnie</h3>
+
+        <form id="multGradingForm">
+          <input type="hidden" id="semesterInput" name="semesterInput" />
+
+          <div class="form-group">
+            <label for="assignmentInput2">Temat</label>
+            <select
+              type="text"
+              id="assignmentInput2"
+              name="assignmentInput2"
+              required
+            ></select>
+          </div>
+
+          <div class="form-group">
+            <label for="weightInput">Waga</label>
+            <input type="number" id="weightInput" name="weightInput" disabled />
+          </div>
+
+          <div class="form-group">
+            <label for="assignmentInput2">Oceny</label>
+            <table id="mult-grading-table">
+              <thead>
+                <tr>
+                  <th>l.p.</th>
+                  <th>Uczeń</th>
+                  <th>Ocena</th>
+                  <th>Komentarz</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="modal-actions">
+            <button
+              type="button"
+              id="btn-cancel-improvement"
+              class="grade-btn btn-cancel"
+            >
+              Anuluj
+            </button>
+            <button type="submit" class="grade-btn btn-save">Zapisz</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <!-- TOAST -->
     <div id="toast-container"></div>
     <script type="module" src="../scripts/toolbox.js"></script>

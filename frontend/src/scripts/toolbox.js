@@ -1,7 +1,10 @@
 const card = document.querySelector("#hover-card");
-
 let activeTarget = null;
+let pendingTarget = null;
 let hideTimer = null;
+let showTimer = null;
+
+const HOVER_DELAY = 200;
 
 const fields = {
   date: card.querySelector('[data-field="date"]'),
@@ -13,11 +16,9 @@ const fields = {
 
 function formatDate(isoString, useUTC = false) {
   const date = new Date(isoString);
-
   if (isNaN(date.getTime())) {
     return "Nieprawidłowa data";
   }
-
   const day = String(useUTC ? date.getUTCDate() : date.getDate()).padStart(
     2,
     "0",
@@ -33,7 +34,6 @@ function formatDate(isoString, useUTC = false) {
   }
 
   const weekday = new Intl.DateTimeFormat("pl-PL", weekdayOptions).format(date);
-
   return `${day}-${month}-${year} (${weekday})`;
 }
 
@@ -41,21 +41,15 @@ const category = card.querySelector(".hover-card__category");
 
 function updateCard(target) {
   fields.date.textContent = formatDate(target.dataset.date) || "—";
-
   fields.weight.textContent = target.dataset.weight || "—";
-
   fields.comment.textContent = target.dataset.comment || "Brak komentarza";
-
   fields.type.textContent = target.dataset.type || "Brak typu";
-
   fields.assignment.textContent = target.dataset.assignment || "Brak tematu";
 }
 
 function positionCard(target) {
   const rect = target.getBoundingClientRect();
-
   const cardRect = card.getBoundingClientRect();
-
   const gap = 10;
   const margin = 10;
 
@@ -70,7 +64,6 @@ function positionCard(target) {
     margin,
     Math.min(left, window.innerWidth - cardRect.width - margin),
   );
-
   top = Math.max(
     margin,
     Math.min(top, window.innerHeight - cardRect.height - margin),
@@ -80,13 +73,25 @@ function positionCard(target) {
   card.style.top = `${top}px`;
 }
 
-function showCard(target) {
+function scheduleShow(target) {
   clearTimeout(hideTimer);
 
+  if (target === activeTarget) return;
+  if (target === pendingTarget) return;
+
+  clearTimeout(showTimer);
+  pendingTarget = target;
+
+  showTimer = setTimeout(() => {
+    pendingTarget = null;
+    showCard(target);
+  }, HOVER_DELAY);
+}
+
+function showCard(target) {
+  clearTimeout(hideTimer);
   activeTarget = target;
-
   updateCard(target);
-
   card.classList.add("visible");
 
   requestAnimationFrame(() => {
@@ -97,8 +102,10 @@ function showCard(target) {
 }
 
 function hideCard() {
-  clearTimeout(hideTimer);
+  clearTimeout(showTimer);
+  pendingTarget = null;
 
+  clearTimeout(hideTimer);
   hideTimer = setTimeout(() => {
     card.classList.remove("visible");
     activeTarget = null;
@@ -111,35 +118,36 @@ function cancelHide() {
 
 document.addEventListener("pointerover", (event) => {
   const target = event.target.closest("[data-toolbox]");
-
   if (!target) return;
 
-  if (target === activeTarget) return;
-
-  showCard(target);
+  scheduleShow(target);
 });
 
 document.addEventListener("pointerout", (event) => {
   const target = event.target.closest("[data-toolbox]");
-
-  if (!target || target !== activeTarget) return;
+  if (!target) return;
 
   if (
     target.contains(event.relatedTarget) ||
     card.contains(event.relatedTarget)
-  )
+  ) {
     return;
+  }
 
-  hideCard();
+  if (target === pendingTarget) {
+    clearTimeout(showTimer);
+    pendingTarget = null;
+  }
+
+  if (target === activeTarget) {
+    hideCard();
+  }
 });
 
 card.addEventListener("pointerenter", cancelHide);
-
 card.addEventListener("pointerleave", (event) => {
   const nextTarget = event.relatedTarget;
-
   if (activeTarget?.contains(nextTarget)) return;
-
   hideCard();
 });
 
