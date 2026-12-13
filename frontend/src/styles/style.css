@@ -235,7 +235,8 @@ body {
 }
 
 /* * GRADES * */
-.single-grade {
+.single-grade,
+.final-grade {
   border: 1px solid black;
   box-sizing: border-box;
   height: 1.5rem;
@@ -246,7 +247,8 @@ body {
   color: var(--grade-color);
 }
 
-.single-grade:hover {
+.single-grade:hover,
+.final-grade:hover {
   background-color: #ccc;
   color: #333;
   cursor: pointer;

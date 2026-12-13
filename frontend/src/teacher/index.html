@@ -431,6 +431,90 @@
       </div>
     </div>
 
+    <!-- FINAL MODAL -->
+    <div class="modal-overlay" id="finalGradeModal">
+      <div class="modal-box">
+        <h3 id="modalTitle">
+          Ocena klasyfikacyjna -
+          <p id="grade-receiver" style="display: inline">Jan Kowalski</p>
+        </h3>
+
+        <form id="finalGradeForm">
+          <input type="hidden" id="studentIdInput" name="studentIdInput" />
+
+          <div class="form-group">
+            <label for="gradeInput">Ocena</label>
+            <input
+              type="number"
+              name="gradeInput"
+              id="gradeInput"
+              minlength="1"
+              maxlength="1"
+              min="0"
+              max="6"
+              step="1"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="typeInput">Typ</label>
+            <input type="text" disabled name="typeInput" id="typeInput" />
+          </div>
+
+          <div class="form-group">
+            <label for="subjectInput">Przedmiot</label>
+            <input type="text" disabled name="subjectInput" id="subjectInput" />
+          </div>
+
+          <div class="form-group">
+            <label for="semesterInput">Semestr</label>
+            <input
+              type="number"
+              disabled
+              name="semesterInput"
+              id="semesterInput"
+              min="1"
+              max="2"
+              step="1"
+              minlength="1"
+              maxlength="1"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="commentInput">Komentarz</label>
+            <input type="text" name="commentInput" id="commentInput" />
+          </div>
+
+          <div class="modal-actions">
+            <button
+              type="button"
+              id="btn-cancel-grade"
+              class="grade-btn btn-cancel"
+            >
+              Anuluj
+            </button>
+            <button type="submit" class="grade-btn btn-save">Zapisz</button>
+            <button
+              type="button"
+              id="btn-delete-grade"
+              class="grade-btn btn-delete"
+            >
+              Usuń
+            </button>
+            <button
+              type="button"
+              id="btn-improve-grade"
+              class="grade-btn btn-improve"
+            >
+              Popraw
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <!-- TOAST -->
     <div id="toast-container"></div>
     <script type="module" src="../scripts/toolbox.js"></script>
