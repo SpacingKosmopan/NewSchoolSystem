@@ -799,14 +799,20 @@ async function openFinalGradeModal(studentId, subject, semester, gradeType) {
 
   const form = document.getElementById("finalGradeForm");
   form.reset();
-  document
-    .querySelector("#finalGradeModal")
-    .querySelector("#grade-receiver").innerHTML =
-    `${student.lastName} ${student.firstName}`;
 
-  form.elements["subjectInput"].value = subjects[subject];
+  const modal = document.querySelector("#finalGradeModal");
+  modal.querySelector("#grade-receiver").innerHTML =
+    `${student.lastName} ${student.firstName}`;
+  modal
+    .querySelector("#btn-delete-final-grade")
+    .style.setProperty("display", "none");
+
+  form.elements["subjectInput"].value = subject;
+  form.elements["subjectDisplay"].value = subjects[subject];
   form.elements["studentIdInput"].value = student.id;
   form.elements["semesterInput"].value = semester;
+  form.elements["isEditingGrade"].value =
+    gradeType === "final" ? "true" : "false";
   form.elements["typeInput"].value =
     gradeType === "final"
       ? "Końcowa"
@@ -914,6 +920,12 @@ document
   .addEventListener("click", () => {
     closeModal("improvementModal");
   });
+document
+  .querySelector("#btn-cancel-final-grade")
+  .addEventListener("click", () => {
+    closeModal("finalGradeModal");
+  });
+
 document
   .querySelector("#btn-delete-grade")
   .addEventListener("click", async function () {
@@ -1213,6 +1225,99 @@ document.querySelector("#gradeForm").addEventListener("submit", async (e) => {
     console.error("Wystąpił błąd:", error);
   }
 });
+
+document
+  .querySelector("#finalGradeForm")
+  .addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const studentId = parseNonNegativeInteger(
+      e.target["studentIdInput"].value.trim(),
+    );
+
+    const grade = e.target["gradeInput"].value.trim();
+    const isGradeCorrect = validGrades.includes(grade);
+
+    const comment = e.target["commentInput"].value.trim();
+
+    const semester = parseNonNegativeInteger(
+      e.target["semesterInput"].value.trim(),
+    );
+
+    const verification =
+      studentId !== null && isGradeCorrect && semester !== null;
+
+    if (!verification) {
+      Toast.error("Nieprawidłowe dane", 5000);
+      return;
+    }
+
+    console.log({ studentId, grade, comment });
+
+    try {
+      // NEW PREDICTED GRADE
+      if (e.target["isEditingGrade"].value.trim() === "false") {
+        console.log("Form submit - new predicted final grade");
+        const gradeObject = {
+          subject: e.target["subjectInput"].value.trim(),
+          semester: semester,
+          predicted: grade,
+          final: null,
+        };
+
+        await apiRequest(`/api/students/${studentId}/final-grades`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(gradeObject),
+        });
+
+        Toast.success("Pomyślnie dodano ocenę", 5000);
+      } //EDIT GRADE OR ADD FINAL
+      else if (e.target["isEditingGrade"].value.trim() === "true") {
+        console.log(
+          "Form submit - new final final grade or edited final grade (final or predicted)",
+        );
+
+        return;
+
+        const assignmentId = parseNonNegativeInteger(
+          e.target["assignmentInput"].value.trim(),
+        );
+
+        const gradeObject = {
+          value: e.target["gradeInput"].value.trim(),
+          comment: e.target["commentInput"].value.trim(),
+          assignmentId,
+        };
+
+        if (gradeId === null || assignmentId === null) {
+          Toast.error("Nieprawidłowe dane", 5000);
+          return;
+        }
+
+        await apiRequest(`/api/grades/${gradeId}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(gradeObject),
+        });
+
+        Toast.success("Pomyślnie zaktualizowano ocenę", 5000);
+      }
+      closeModal("finalGradeModal");
+
+      e.target.reset();
+
+      //TODO: (teacherId)
+      renderDashboard(0);
+    } catch (error) {
+      Toast.error("Nie udało się dodać oceny", 5000);
+      console.error("Wystąpił błąd:", error);
+    }
+  });
 
 window.editGrade = async (gradeId, improvementIndex = null) => {
   /// get grade info

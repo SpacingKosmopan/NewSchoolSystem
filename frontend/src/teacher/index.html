@@ -441,6 +441,13 @@
 
         <form id="finalGradeForm">
           <input type="hidden" id="studentIdInput" name="studentIdInput" />
+          <input type="hidden" id="subjectInput" name="subjectInput" />
+          <input
+            type="hidden"
+            id="isEditingGrade"
+            name="isEditingGrade"
+            value="false"
+          />
 
           <div class="form-group">
             <label for="gradeInput">Ocena</label>
@@ -464,7 +471,12 @@
 
           <div class="form-group">
             <label for="subjectInput">Przedmiot</label>
-            <input type="text" disabled name="subjectInput" id="subjectInput" />
+            <input
+              type="text"
+              disabled
+              name="subjectDisplay"
+              id="subjectDisplay"
+            />
           </div>
 
           <div class="form-group">
@@ -490,7 +502,7 @@
           <div class="modal-actions">
             <button
               type="button"
-              id="btn-cancel-grade"
+              id="btn-cancel-final-grade"
               class="grade-btn btn-cancel"
             >
               Anuluj
@@ -498,17 +510,10 @@
             <button type="submit" class="grade-btn btn-save">Zapisz</button>
             <button
               type="button"
-              id="btn-delete-grade"
+              id="btn-delete-final-grade"
               class="grade-btn btn-delete"
             >
               Usuń
-            </button>
-            <button
-              type="button"
-              id="btn-improve-grade"
-              class="grade-btn btn-improve"
-            >
-              Popraw
             </button>
           </div>
         </form>
