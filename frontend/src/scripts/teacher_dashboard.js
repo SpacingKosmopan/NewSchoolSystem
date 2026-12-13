@@ -50,6 +50,7 @@ const validGrades = [
 ];
 
 const API_URL = "http://localhost:3000";
+let selectedSemester = 3;
 
 async function apiRequest(endpoint, options = {}) {
   const response = await fetch(`${API_URL}${endpoint}`, {
@@ -313,9 +314,26 @@ async function renderJournal(body, teacherId, schoolId, classId, subject) {
       subject,
     );
 
-    body.innerHTML = "Dziennik klasy";
+    body.innerHTML = `
+      <div class="journal-heading">
+        <p>Dziennik klasy</p>
+        <div class="semester-select">
+          <select name="journal-semester-select" id="journal-semester-select">
+            <option value="3">Dwa semestry</option>
+            <option value="1">Semestr I</option>
+            <option value="2">Semestr II</option>
+          </select>
+        </div>
+      </div>`;
 
     body.appendChild(gradesTableContainer);
+
+    const semesterSelect = body.querySelector("#journal-semester-select");
+    semesterSelect.value = selectedSemester;
+    semesterSelect.addEventListener("change", (e) => {
+      selectedSemester = e.target.value;
+      renderDashboard(0);
+    });
   } catch (error) {
     console.error(error);
   }
@@ -325,32 +343,43 @@ function renderGradesTable(classId, students, subject) {
   const container = document.createElement("div");
   const table = document.createElement("table");
 
-  table.innerHTML = `
-    <thead>
+  let html = `<thead>`;
+
+  html += `   
       <tr>
         <th>Nr</th>
-        <th>Nazwisko i imię</th>
+        <th>Nazwisko i imię</th>`;
+
+  if (selectedSemester == 1 || selectedSemester == 3)
+    html += `
         <th title="Dodaj oceny seryjnie - okres 1">
           <button type="button" class="add-grade-btn" data-grade-add-type="multiple" data-semester="1" data-class-id="${classId}">+</button>
         </th>
         <th>Okres 1</th>
-        <th>Średnia</th>
-        <th colspan="2">Podsumowanie</th>
+        <th>Śr.I</th>
+        <th colspan="2">Podsumowanie</th>`;
+  if (selectedSemester == 2 || selectedSemester == 3)
+    html += `
         <th title="Dodaj oceny seryjnie - okres 2">
           <button type="button" class="add-grade-btn" data-grade-add-type="multiple" data-semester="2" data-class-id="${classId}">+</button>
         </th>
         <th>Okres 2</th>
-        <th>Średnia</th>
-        <th>Roczna</th>
+        <th>Śr.2</th>
+        <th>Śr.k.</th>
         <th colspan="2">Podsumowanie</th>
       </tr>
-    </thead>
   `;
+
+  html += `</thead>`;
+
+  table.innerHTML = html;
 
   const tableBody = document.createElement("tbody");
 
   students.forEach((student, index) => {
-    tableBody.appendChild(renderStudentRow(student, index, subject));
+    tableBody.appendChild(
+      renderStudentRow(student, index, subject, selectedSemester),
+    );
   });
 
   table.appendChild(tableBody);
@@ -395,12 +424,26 @@ function renderGradesTable(classId, students, subject) {
   return container;
 }
 
-function getFinalGradeElement(value) {
-  if (value === null || value === undefined) return "<button>+</button>";
-  else return value;
+function getFinalGradeElement(grade) {
+  if (grade?.value === null || grade?.value === undefined)
+    return "<button>+</button>";
+  else
+    return `<div 
+      class="single-grade grade-item"
+      style="
+        --grade-background-color: ${"#B0C4DE"};
+        --grade-color: ${getContrastYIQ("#B0C4DE")}
+      "
+      data-grade-id="${grade.id}"
+      data-toolbox
+      data-date="${grade.createdAt}"
+      data-weight="-"
+      data-assignment="-"
+      data-type="Klasyfikacyjna"
+      data-comment="${grade.comment}">${grade.value}</div>`;
 }
 
-function renderStudentRow(student, index, subject) {
+function renderStudentRow(student, index, subject, semester = 3) {
   const row = document.createElement("tr");
 
   const semester1Grades = getSemesterGrades(student.grades, 1);
@@ -420,10 +463,14 @@ function renderStudentRow(student, index, subject) {
   const semester2FinalGrade =
     student.finalGrades.find((grade) => grade.semester === 2) || null;
 
-  row.innerHTML = `
-    <td>${index + 1}</td>
-    <td>${student.lastName} ${student.firstName}</td>
+  let html = ``;
 
+  html += `
+    <td>${index + 1}</td>
+    <td>${student.lastName} ${student.firstName}</td>`;
+
+  if (semester == 1 || semester == 3)
+    html += `
     <td title="Dodaj pojedynczą ocenę - okres 1">
       <button
         type="button"
@@ -438,15 +485,16 @@ function renderStudentRow(student, index, subject) {
     <td>${renderGrades(semester1Grades)}</td>
     <td>${formatAverage(semester1Average)}</td>
 
-    <td>${getFinalGradeElement(semester1FinalGrade?.predicted?.value)}</td>
+    <td>${getFinalGradeElement(semester1FinalGrade?.predicted)}</td>
 
     <td>${
       semester1FinalGrade?.predicted?.value
-        ? getFinalGradeElement(semester1FinalGrade?.final?.value)
+        ? getFinalGradeElement(semester1FinalGrade?.final)
         : "-"
-    }</td>
+    }</td>`;
 
-    <td title="Dodaj pojedynczą ocenę - okres 2">
+  if (semester == 2 || semester == 3)
+    html += `<td title="Dodaj pojedynczą ocenę - okres 2">
       <button
         type="button"
         class="add-grade-btn"
@@ -461,14 +509,16 @@ function renderStudentRow(student, index, subject) {
     <td>${formatAverage(semester2Average)}</td>
     <td>${formatAverage(yearAverage)}</td>
 
-    <td>${getFinalGradeElement(semester2FinalGrade?.predicted?.value)}</td>
+    <td>${getFinalGradeElement(semester2FinalGrade?.predicted)}</td>
 
     <td>${
       semester2FinalGrade?.predicted?.value
-        ? getFinalGradeElement(semester2FinalGrade?.final?.value)
+        ? getFinalGradeElement(semester2FinalGrade?.final)
         : "-"
     }</td>
   `;
+
+  row.innerHTML = html;
 
   return row;
 }

@@ -33,6 +33,12 @@ body {
   align-items: center;
 }
 
+.journal-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .journal-header h2 {
   margin: 0;
   color: #444;
