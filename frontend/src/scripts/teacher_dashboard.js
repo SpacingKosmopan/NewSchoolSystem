@@ -284,6 +284,7 @@ async function renderJournal(body, teacherId, schoolId, classId, subject) {
   const form = document.getElementById("assignmentForm");
   if (!form) {
     Toast.error("Wystąpił błąd", 5000);
+    console.error({ form });
     return;
   }
 
@@ -404,6 +405,7 @@ function renderGradesTable(classId, students, subject) {
 
       if (gradeId === null) {
         Toast.error("Błąd danych", 5000);
+        console.error({ gradeId });
         return;
       }
 
@@ -425,6 +427,7 @@ function renderGradesTable(classId, students, subject) {
 
       if (studentId === null || semester === null) {
         Toast.error("Błąd danych", 5000);
+        console.error({ studentId, semester });
         return;
       }
 
@@ -778,6 +781,7 @@ async function openMultGradingModal(subject, classId, semester) {
   const multGradingTable = document.querySelector("#mult-grading-table tbody");
   if (!multGradingTable) {
     Toast.error("Błąd wczytywania", 5000);
+    console.error({ multGradingTable });
     return;
   }
 
@@ -875,6 +879,7 @@ document
     );
     if (assignmentId === null) {
       Toast.error("Nieprawidłowe dane");
+      console.error({ assignmentId });
       return;
     }
 
@@ -960,6 +965,7 @@ document
     const gradeId = parseNonNegativeInteger(this.dataset.gradeId);
     if (gradeId === null) {
       Toast.error("Błąd danych", 5000);
+      console.error({ gradeId });
       return;
     }
 
@@ -983,6 +989,7 @@ document
     const gradeId = parseNonNegativeInteger(this.dataset.gradeId);
     if (gradeId === null) {
       Toast.error("Błąd danych", 5000);
+      console.error({ gradeId });
       return;
     }
 
@@ -1025,6 +1032,7 @@ document
 
     if (gradeId === null || improvementIndex === null) {
       Toast.error("Błąd danych", 5000);
+      console.error({ gradeId, improvementIndex });
       return;
     }
 
@@ -1057,6 +1065,7 @@ document
 
     if (!isGradeCorrect || gradeId === null || weight === null) {
       Toast.error("Nieprawidłowe dane", 5000);
+      console.error({ isGradeCorrect, gradeId, weight });
       return;
     }
 
@@ -1096,6 +1105,7 @@ document
 
       if (improvementId === null) {
         Toast.error("Nieprawidłowe dane", 5000);
+        console.error({ improvementId });
         return;
       }
 
@@ -1186,6 +1196,7 @@ document.querySelector("#gradeForm").addEventListener("submit", async (e) => {
 
   if (!verification) {
     Toast.error("Nieprawidłowe dane", 5000);
+    console.error({ verification });
     return;
   }
 
@@ -1229,6 +1240,7 @@ document.querySelector("#gradeForm").addEventListener("submit", async (e) => {
 
       if (gradeId === null || assignmentId === null) {
         Toast.error("Nieprawidłowe dane", 5000);
+        console.error({ gradeId, assignmentId });
         return;
       }
 
@@ -1276,16 +1288,21 @@ document
 
     if (!verification) {
       Toast.error("Nieprawidłowe dane", 5000);
+      console.error({ verification });
       return;
     }
 
     try {
       // NEW PREDICTED GRADE
-      if (e.target["isEditingGrade"].value.trim() === "false") {
+      if (
+        e.target["isEditingGrade"].value.trim() === "false" &&
+        e.target["typeInput"].value.trim() === "predicted"
+      ) {
         console.log("Form submit - new predicted final grade");
 
         if (studentId === null) {
           Toast.error("Nieprawidłowe dane", 5000);
+          console.error({ studentId });
           return;
         }
 
@@ -1331,6 +1348,7 @@ document
 
         if (gradeId === null) {
           Toast.error("Nieprawidłowe dane", 5000);
+          console.error({ gradeId });
           return;
         }
 
@@ -1343,6 +1361,11 @@ document
         });
 
         Toast.success("Pomyślnie zaktualizowano ocenę klasyfikacyjną", 5000);
+      } else {
+        console.error("Final grade form error");
+        Toast.error("Błąd danych", 5000);
+
+        return;
       }
       closeModal("finalGradeModal");
 
@@ -1444,6 +1467,7 @@ window.editGrade = async (gradeId, improvementIndex = null) => {
 async function editFinalGrade(gradeId, gradeType = null) {
   if (gradeType !== "predicted" && gradeType !== "final") {
     Toast.error("Błąd danych", 5000);
+    console.error({ gradeType });
     return;
   }
 
@@ -1580,6 +1604,7 @@ assignmentSelect.addEventListener("change", function () {
   if (weight === null) {
     Toast.error("Nieprawidłowe dane", 5000);
     form.elements["weightInput"].value = "";
+    console.error({ weight });
     return;
   }
 
@@ -1597,6 +1622,7 @@ assignmentSelect2.addEventListener("change", function () {
 
   if (weight === null) {
     Toast.error("Nieprawidłowe dane", 5000);
+    console.error({ weight });
     form.elements["weightInput"].value = "";
     return;
   }
@@ -1640,6 +1666,7 @@ document
     const verification = weight !== null && classId !== null;
 
     if (!verification) {
+      console.error({ verification });
       Toast.error("Nieprawidłowe dane", 5000);
       return;
     }
@@ -1662,6 +1689,7 @@ document
 
         if (semester === null) {
           Toast.error("Nieprawidłowe dane", 5000);
+          console.error({ semester });
           return;
         }
 
