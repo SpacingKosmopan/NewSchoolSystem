@@ -838,7 +838,7 @@ async function openFinalGradeModal(studentId, subject, semester, gradeType) {
   form.elements["semesterInput"].value = semester;
   form.elements["isEditingGrade"].value =
     gradeType === "final" ? "true" : "false";
-  form.elements["typeInput"].value =
+  form.elements["typeDisplay"].value =
     "Klasyfikacyjna " +
     (semester === 1 ? "śródroczna " : semester === 2 ? "roczna " : "błąd ") +
     (gradeType === "final"
@@ -846,6 +846,7 @@ async function openFinalGradeModal(studentId, subject, semester, gradeType) {
       : gradeType === "predicted"
         ? "przewidywana "
         : "błąd ");
+  form.elements["typeInput"].value = gradeType;
 
   document
     .querySelector("#btn-delete-grade")
@@ -1283,7 +1284,7 @@ document
       if (e.target["isEditingGrade"].value.trim() === "false") {
         console.log("Form submit - new predicted final grade");
 
-        if (studentId === nul) {
+        if (studentId === null) {
           Toast.error("Nieprawidłowe dane", 5000);
           return;
         }

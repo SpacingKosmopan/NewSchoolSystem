@@ -246,6 +246,21 @@
         "comment": "komentarz z 5"
       },
       "final": null
+    },
+    {
+      "id": 2,
+      "studentId": 0,
+      "classId": 0,
+      "subject": "ASTRONOMY",
+      "schoolYear": "2026/2027",
+      "semester": 2,
+      "predicted": {
+        "value": "4",
+        "createdAt": "2026-12-15T17:35:28.108Z",
+        "teacherId": 0,
+        "comment": ""
+      },
+      "final": null
     }
   ]
 }
