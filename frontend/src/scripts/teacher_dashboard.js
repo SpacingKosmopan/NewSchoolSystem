@@ -422,16 +422,17 @@ function renderGradesTable(classId, students, subject) {
       const semester = parseNonNegativeInteger(
         finalGradeButton.dataset.semester,
       );
+      const gradeId = parseNonNegativeInteger(finalGradeButton.dataset.gradeId);
       const subject = finalGradeButton.dataset.subject;
       const type = finalGradeButton.dataset.finalGradeType;
 
       if (studentId === null || semester === null) {
         Toast.error("Błąd danych", 5000);
-        console.error({ studentId, semester });
+        console.error({ studentId, semester, gradeId });
         return;
       }
 
-      openFinalGradeModal(studentId, subject, semester, type);
+      openFinalGradeModal(studentId, subject, semester, type, gradeId);
     }
 
     ///
@@ -503,13 +504,20 @@ function getFinalGradeElement(grade, gradeId, finalGradeType) {
       </div>`;
 }
 
-function getFinalGradeButton(finalGradeType, semester, studentId, subject) {
+function getFinalGradeButton(
+  finalGradeType,
+  semester,
+  studentId,
+  subject,
+  gradeId = null,
+) {
   return `<button
     class="add-final-grade"
     data-final-grade-type="${finalGradeType}"
     data-semester="${semester}"
     data-student-id="${studentId}"
     data-subject="${subject}"
+    data-grade-id="${gradeId}"
   >+</button>`;
 }
 
@@ -539,7 +547,13 @@ function renderStudentRow(student, index, subject, semester = 3) {
         semester1FinalGrade.id,
         "predicted",
       )
-    : getFinalGradeButton("predicted", 1, student.id, subject);
+    : getFinalGradeButton(
+        "predicted",
+        1,
+        student.id,
+        subject,
+        semester1FinalGrade?.id,
+      );
 
   let semester1FinalElement = `<div title="Najpierw dodaj ocenę proponowaną">-</div>`;
 
@@ -550,7 +564,13 @@ function renderStudentRow(student, index, subject, semester = 3) {
           semester1FinalGrade.id,
           "final",
         )
-      : getFinalGradeButton("final", 1, student.id, subject);
+      : getFinalGradeButton(
+          "final",
+          1,
+          student.id,
+          subject,
+          semester1FinalGrade?.id,
+        );
   }
 
   //* SEMESTR 2
@@ -563,7 +583,13 @@ function renderStudentRow(student, index, subject, semester = 3) {
         semester2FinalGrade.id,
         "predicted",
       )
-    : getFinalGradeButton("predicted", 2, student.id, subject);
+    : getFinalGradeButton(
+        "predicted",
+        2,
+        student.id,
+        subject,
+        semester2FinalGrade?.id,
+      );
 
   let semester2FinalElement = `<div title="Najpierw dodaj ocenę proponowaną">-</div>`;
 
@@ -574,7 +600,13 @@ function renderStudentRow(student, index, subject, semester = 3) {
           semester2FinalGrade.id,
           "final",
         )
-      : getFinalGradeButton("final", 2, student.id, subject);
+      : getFinalGradeButton(
+          "final",
+          2,
+          student.id,
+          subject,
+          semester2FinalGrade?.id,
+        );
   }
 
   //* RENDER CAŁOŚCI
@@ -815,7 +847,13 @@ async function openMultGradingModal(subject, classId, semester) {
   openModal("multGradingModal");
 }
 
-async function openFinalGradeModal(studentId, subject, semester, gradeType) {
+async function openFinalGradeModal(
+  studentId,
+  subject,
+  semester,
+  gradeType,
+  gradeId = null,
+) {
   const studentResult = await apiRequest(`/api/students/${studentId}`);
   const student = studentResult.result;
 
@@ -840,6 +878,7 @@ async function openFinalGradeModal(studentId, subject, semester, gradeType) {
   form.elements["subjectDisplay"].value = subjects[subject];
   form.elements["studentIdInput"].value = student.id;
   form.elements["semesterInput"].value = semester;
+  form.elements["gradeIdInput"].value = gradeId;
   form.elements["isEditingGrade"].value =
     gradeType === "final" ? "true" : "false";
   form.elements["typeDisplay"].value =

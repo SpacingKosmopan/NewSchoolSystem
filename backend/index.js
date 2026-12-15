@@ -77,7 +77,7 @@ function validSemester(semester) {
 }
 
 function validFinalGrade(value) {
-  return Number.isInteger(value) && value >= 0 && value <= 6;
+  return ["1", "2", "3", "4", "5", "6"].includes(value);
 }
 
 // HOME
