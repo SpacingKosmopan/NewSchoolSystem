@@ -62,7 +62,7 @@
           <input type="hidden" id="semesterInput" name="semesterInput" />
 
           <div class="form-group">
-            <label for="gradeInput"
+            <label for="gradeInputGrade"
               >Ocena
               <span
                 class="helper-hold-questionmark"
@@ -75,14 +75,12 @@
                 >(?)</span
               ></label
             >
-            <input
-              type="text"
+            <select
               name="gradeInput"
-              id="gradeInput"
-              minlength="1"
-              maxlength="2"
+              id="gradeInputGrade"
+              class="grade-input-select"
               required
-            />
+            ></select>
           </div>
 
           <div class="form-group">
@@ -121,9 +119,7 @@
           </div>
 
           <div class="form-group">
-            <label for="subjectInput"
-              >Przedmiot <b>REQUIREMENTS: auto subject</b></label
-            >
+            <label for="subjectInput">Przedmiot </label>
             <input type="text" disabled name="subjectInput" id="subjectInput" />
           </div>
 
@@ -195,9 +191,7 @@
           </div>
 
           <div class="form-group">
-            <label for="subjectInput"
-              >Przedmiot <b>REQUIREMENTS: auto subject</b></label
-            >
+            <label for="subjectInput">Przedmiot </label>
             <input
               type="text"
               disabled
@@ -264,12 +258,12 @@
           <div class="modal-actions">
             <button
               type="button"
-              class="btn-cancel"
+              class="btn-cancel grade-btn"
               onclick="closeModal('assignmentModal')"
             >
               Anuluj
             </button>
-            <button type="submit" class="btn-save">Zapisz</button>
+            <button type="submit" class="btn-save grade-btn">Zapisz</button>
           </div>
         </form>
       </div>
@@ -298,26 +292,22 @@
 
           <div class="form-group">
             <label for="oldGradeInput">Poprzednia cena</label>
-            <input
-              type="text"
+            <select
               name="oldGradeInput"
               id="oldGradeInput"
-              minlength="1"
-              maxlength="2"
+              class="grade-input-select"
               disabled
-            />
+            ></select>
           </div>
 
           <div class="form-group">
             <label for="newGradeInput">Nowa cena</label>
-            <input
-              type="text"
+            <select
               name="newGradeInput"
               id="newGradeInput"
-              minlength="1"
-              maxlength="2"
+              class="grade-input-select"
               required
-            />
+            ></select>
           </div>
 
           <div class="form-group">
@@ -420,7 +410,7 @@
           <div class="modal-actions">
             <button
               type="button"
-              id="btn-cancel-improvement"
+              id="btn-cancel-mult-grading"
               class="grade-btn btn-cancel"
             >
               Anuluj
@@ -452,11 +442,11 @@
           />
 
           <div class="form-group">
-            <label for="gradeInput">Ocena</label>
+            <label for="gradeInputFinal">Ocena</label>
             <input
               type="number"
               name="gradeInput"
-              id="gradeInput"
+              id="gradeInputFinal"
               minlength="1"
               maxlength="1"
               min="0"

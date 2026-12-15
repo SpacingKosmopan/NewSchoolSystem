@@ -401,7 +401,6 @@ function renderGradesTable(classId, students, subject) {
         finalGradeElement.dataset.gradeId,
       );
       const gradeType = finalGradeElement.dataset.finalGradeType;
-      console.log(finalGradeElement.dataset);
 
       if (gradeId === null) {
         Toast.error("Błąd danych", 5000);
@@ -485,7 +484,6 @@ function renderGradesTable(classId, students, subject) {
 }
 
 function getFinalGradeElement(grade, gradeId, finalGradeType) {
-  console.log("getFinalGradeElement", { grade });
   if (grade === null || grade === undefined) return "buba";
   return `<div 
         class="final-grade grade-item"
@@ -534,8 +532,6 @@ function renderStudentRow(student, index, subject, semester = 3) {
     ...semester1Grades,
     ...semester2Grades,
   ]);
-
-  console.log({ finalGrades: student.finalGrades });
 
   //* SEMESTR 1
   const semester1FinalGrade =
@@ -770,10 +766,15 @@ async function openGradeModal(subject, studentId, semester) {
 
   ///
 
+  const subjectsResult = await apiRequest(`/api/subjects`);
+  const subjects = subjectsResult.result;
+
+  ///
+
   const form = document.getElementById("gradeForm");
   form.reset();
 
-  form.elements["subjectInput"].value = subject;
+  form.elements["subjectInput"].value = subjects[subject];
   form.elements["studentIdInput"].value = student.id;
   form.elements["semesterInput"].value = semester;
 
@@ -790,14 +791,14 @@ async function openGradeModal(subject, studentId, semester) {
   document.querySelector("#gradeModal").querySelector("#modalTitle").innerHTML =
     `Nowa ocena -
           <p id="grade-receiver" style="display: inline">${student.lastName} ${student.firstName}</p>`;
+
+  await renderGradeInputSelects();
   openModal("gradeModal");
 }
 
 async function openMultGradingModal(subject, classId, semester) {
   const classResult = await apiRequest(`/api/classes/${classId}/students`);
   const students = classResult.result;
-
-  console.log({ students });
 
   ///
 
@@ -960,8 +961,6 @@ document
       validGrades.includes(grade.value),
     );
 
-    console.log(gradesObject);
-
     await apiRequest(`/api/assignments/${assignmentId}/grades`, {
       method: "POST",
       headers: {
@@ -991,6 +990,11 @@ document
   .querySelector("#btn-cancel-improvement")
   .addEventListener("click", () => {
     closeModal("improvementModal");
+  });
+document
+  .querySelector("#btn-cancel-mult-grading")
+  .addEventListener("click", () => {
+    closeModal("multGradingModal");
   });
 document
   .querySelector("#btn-cancel-final-grade")
@@ -1337,8 +1341,6 @@ document
         e.target["isEditingGrade"].value.trim() === "false" &&
         e.target["typeInput"].value.trim() === "predicted"
       ) {
-        console.log("Form submit - new predicted final grade");
-
         if (studentId === null) {
           Toast.error("Nieprawidłowe dane", 5000);
           console.error({ studentId });
@@ -1365,10 +1367,6 @@ document
         Toast.success("Pomyślnie dodano ocenę", 5000);
       } //EDIT GRADE OR ADD FINAL
       else if (e.target["isEditingGrade"].value.trim() === "true") {
-        console.log(
-          "Form submit - new final final grade or edited final grade (final or predicted)",
-        );
-
         const gradeId = parseNonNegativeInteger(
           e.target["gradeIdInput"].value.trim(),
         );
@@ -1383,7 +1381,6 @@ document
           gradeObject.final = e.target["gradeInput"].value.trim();
           gradeObject.finalComment = e.target["commentInput"].value.trim();
         }
-        console.log(gradeObject);
 
         if (gradeId === null) {
           Toast.error("Nieprawidłowe dane", 5000);
@@ -1514,8 +1511,6 @@ async function editFinalGrade(gradeId, gradeType = null) {
 
   const gradeDataResult = await apiRequest(`/api/final-grades/${gradeId}`);
   const gradeData = gradeDataResult.result;
-
-  console.log(gradeData);
 
   /// get student info
 

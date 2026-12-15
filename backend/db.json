@@ -159,41 +159,126 @@
       "weight": 3,
       "color": "#ff0000",
       "semester": 1
+    },
+    {
+      "id": 2,
+      "classId": 0,
+      "title": "Śmierć gwiazd",
+      "subject": "ASTRONOMY",
+      "type": "TEST",
+      "short": "S2",
+      "weight": 1,
+      "color": "#a600ff",
+      "semester": 2
+    },
+    {
+      "id": 3,
+      "classId": 0,
+      "title": "Czarne dziury",
+      "subject": "ASTRONOMY",
+      "type": "TEST",
+      "short": "S3",
+      "weight": 3,
+      "color": "#520000",
+      "semester": 2
+    },
+    {
+      "id": 4,
+      "classId": 0,
+      "title": "Aktywność",
+      "subject": "ASTRONOMY",
+      "type": "ACTIVITY",
+      "short": "akt2",
+      "weight": 1,
+      "color": "#00ff1e",
+      "semester": 2
     }
   ],
   "grades": [
     {
       "id": 0,
       "studentId": 0,
-      "assignmentId": 0,
-      "value": "2",
-      "comment": "",
-      "createdAt": "2026-12-12T11:37:16.275Z",
-      "improvements": []
-    },
-    {
-      "id": 1,
-      "studentId": 0,
       "assignmentId": 1,
-      "value": "5",
+      "value": "1",
       "comment": "",
-      "createdAt": "2026-12-12T11:39:05.641Z",
+      "createdAt": "2026-12-15T17:58:58.649Z",
       "improvements": [
         {
-          "value": "4",
-          "createdAt": "2026-12-12T11:40:03.104Z",
-          "comment": "14/20p",
+          "value": "2",
+          "createdAt": "2026-12-15T17:59:04.270Z",
+          "comment": "",
           "weight": 3
         }
       ]
     },
     {
+      "id": 1,
+      "studentId": 0,
+      "assignmentId": 0,
+      "value": "4",
+      "comment": "",
+      "createdAt": "2026-12-15T17:59:11.366Z",
+      "improvements": []
+    },
+    {
       "id": 2,
+      "studentId": 0,
+      "assignmentId": 2,
+      "value": "3",
+      "comment": "",
+      "createdAt": "2026-12-15T17:59:55.990Z",
+      "improvements": []
+    },
+    {
+      "id": 3,
+      "studentId": 0,
+      "assignmentId": 3,
+      "value": "4",
+      "comment": "",
+      "createdAt": "2026-12-15T18:00:34.262Z",
+      "improvements": []
+    },
+    {
+      "id": 4,
+      "studentId": 1,
+      "assignmentId": 0,
+      "value": "5",
+      "comment": "",
+      "createdAt": "2026-12-15T18:01:43.334Z",
+      "improvements": []
+    },
+    {
+      "id": 5,
       "studentId": 1,
       "assignmentId": 1,
-      "value": "3",
-      "comment": "12/20p",
-      "createdAt": "2026-12-12T11:39:05.641Z",
+      "value": "4+",
+      "comment": "84%",
+      "createdAt": "2026-12-15T18:01:59.206Z",
+      "improvements": []
+    },
+    {
+      "id": 6,
+      "studentId": 1,
+      "assignmentId": 2,
+      "value": "1",
+      "comment": "12%",
+      "createdAt": "2026-12-15T18:02:47.958Z",
+      "improvements": [
+        {
+          "value": "3=",
+          "createdAt": "2026-12-15T18:03:05.039Z",
+          "comment": "50%",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "studentId": 1,
+      "assignmentId": 4,
+      "value": "5",
+      "comment": "",
+      "createdAt": "2026-12-15T18:03:29.094Z",
       "improvements": []
     }
   ],
@@ -226,53 +311,73 @@
       "semester": 1,
       "predicted": {
         "value": "2",
-        "createdAt": "2026-12-15T17:51:21.799Z",
+        "createdAt": "2026-12-15T17:59:18.322Z",
         "teacherId": 0,
-        "comment": "2+"
+        "comment": ""
       },
       "final": {
         "value": "2",
-        "createdAt": "2026-12-15T17:56:21.541Z",
+        "createdAt": "2026-12-15T17:59:20.510Z",
         "teacherId": 0,
         "comment": ""
       }
     },
     {
       "id": 1,
-      "studentId": 1,
-      "classId": 0,
-      "subject": "ASTRONOMY",
-      "schoolYear": "2026/2027",
-      "semester": 1,
-      "predicted": {
-        "value": "3",
-        "createdAt": "2026-12-15T17:56:37.359Z",
-        "teacherId": 0,
-        "comment": "3-"
-      },
-      "final": {
-        "value": "2",
-        "createdAt": "2026-12-15T17:56:39.710Z",
-        "teacherId": 0,
-        "comment": ""
-      }
-    },
-    {
-      "id": 2,
       "studentId": 0,
       "classId": 0,
       "subject": "ASTRONOMY",
       "schoolYear": "2026/2027",
       "semester": 2,
       "predicted": {
-        "value": "1",
-        "createdAt": "2026-12-15T17:56:57.982Z",
+        "value": "3",
+        "createdAt": "2026-12-15T18:00:50.477Z",
+        "teacherId": 0,
+        "comment": "3+"
+      },
+      "final": {
+        "value": "4",
+        "createdAt": "2026-12-15T18:00:52.957Z",
+        "teacherId": 0,
+        "comment": ""
+      }
+    },
+    {
+      "id": 2,
+      "studentId": 1,
+      "classId": 0,
+      "subject": "ASTRONOMY",
+      "schoolYear": "2026/2027",
+      "semester": 1,
+      "predicted": {
+        "value": "5",
+        "createdAt": "2026-12-15T18:02:40.277Z",
         "teacherId": 0,
         "comment": ""
       },
       "final": {
-        "value": "2",
-        "createdAt": "2026-12-15T17:57:00.429Z",
+        "value": "5",
+        "createdAt": "2026-12-15T18:02:42.413Z",
+        "teacherId": 0,
+        "comment": ""
+      }
+    },
+    {
+      "id": 3,
+      "studentId": 1,
+      "classId": 0,
+      "subject": "ASTRONOMY",
+      "schoolYear": "2026/2027",
+      "semester": 2,
+      "predicted": {
+        "value": "4",
+        "createdAt": "2026-12-15T18:03:57.486Z",
+        "teacherId": 0,
+        "comment": ""
+      },
+      "final": {
+        "value": "4",
+        "createdAt": "2026-12-15T18:03:59.213Z",
         "teacherId": 0,
         "comment": ""
       }
