@@ -166,8 +166,8 @@
       "id": 0,
       "studentId": 0,
       "assignmentId": 0,
-      "value": "5",
-      "comment": "+++",
+      "value": "2",
+      "comment": "",
       "createdAt": "2026-12-12T11:37:16.275Z",
       "improvements": []
     },
@@ -175,8 +175,8 @@
       "id": 1,
       "studentId": 0,
       "assignmentId": 1,
-      "value": "2",
-      "comment": "8/20p",
+      "value": "5",
+      "comment": "",
       "createdAt": "2026-12-12T11:39:05.641Z",
       "improvements": [
         {
@@ -219,6 +219,21 @@
   "finalGrades": [
     {
       "id": 0,
+      "studentId": 0,
+      "classId": 0,
+      "subject": "ASTRONOMY",
+      "schoolYear": "2026/2027",
+      "semester": 1,
+      "predicted": {
+        "value": "2",
+        "createdAt": "2026-12-15T17:31:39.311Z",
+        "teacherId": 0,
+        "comment": ""
+      },
+      "final": null
+    },
+    {
+      "id": 1,
       "studentId": 1,
       "classId": 0,
       "subject": "ASTRONOMY",
@@ -226,36 +241,9 @@
       "semester": 1,
       "predicted": {
         "value": "5",
-        "createdAt": "2026-12-13T19:23:06.746Z",
-        "teacherId": 0
-      },
-      "final": null
-    },
-    {
-      "id": 1,
-      "studentId": 0,
-      "classId": 0,
-      "subject": "ASTRONOMY",
-      "schoolYear": "2026/2027",
-      "semester": 1,
-      "predicted": {
-        "value": "1",
-        "createdAt": "2026-12-13T19:23:09.475Z",
-        "teacherId": 0
-      },
-      "final": null
-    },
-    {
-      "id": 2,
-      "studentId": 0,
-      "classId": 0,
-      "subject": "ASTRONOMY",
-      "schoolYear": "2026/2027",
-      "semester": 2,
-      "predicted": {
-        "value": "4",
-        "createdAt": "2026-12-13T19:23:16.355Z",
-        "teacherId": 0
+        "createdAt": "2026-12-15T17:31:50.912Z",
+        "teacherId": 0,
+        "comment": "komentarz z 5"
       },
       "final": null
     }

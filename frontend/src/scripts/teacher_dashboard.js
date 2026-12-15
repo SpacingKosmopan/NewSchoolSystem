@@ -396,8 +396,16 @@ function renderGradesTable(classId, students, subject) {
 
     const finalGradeElement = event.target.closest(".final-grade");
     if (finalGradeElement && container.contains(finalGradeElement)) {
-      const gradeId = finalGradeElement.dataset.gradeId;
+      const gradeId = parseNonNegativeInteger(
+        finalGradeElement.dataset.gradeId,
+      );
       const gradeType = finalGradeElement.dataset.finalGradeType;
+      console.log(finalGradeElement.dataset);
+
+      if (gradeId === null) {
+        Toast.error("Błąd danych", 5000);
+        return;
+      }
 
       openModal("finalGradeModal");
       // edit final grade
@@ -472,8 +480,8 @@ function renderGradesTable(classId, students, subject) {
   return container;
 }
 
-function getFinalGradeElement(grade, finalGradeType) {
-  console.log({ grade });
+function getFinalGradeElement(grade, gradeId, finalGradeType) {
+  console.log("getFinalGradeElement", { grade });
   if (grade === null || grade === undefined) return "buba";
   return `<div 
         class="final-grade grade-item"
@@ -487,6 +495,7 @@ function getFinalGradeElement(grade, finalGradeType) {
         data-assignment="-"
         data-type="Klasyfikacyjna"
         data-final-grade-type="${finalGradeType}"
+        data-grade-id="${gradeId}"
         data-comment="${grade.comment}">${grade.value}
       </div>`;
 }
@@ -522,14 +531,22 @@ function renderStudentRow(student, index, subject, semester = 3) {
     student.finalGrades.find((grade) => grade.semester === 1) ?? null;
 
   const semester1PredictedElement = semester1FinalGrade?.predicted
-    ? getFinalGradeElement(semester1FinalGrade.predicted, "predicted")
+    ? getFinalGradeElement(
+        semester1FinalGrade.predicted,
+        semester1FinalGrade.id,
+        "predicted",
+      )
     : getFinalGradeButton("predicted", 1, student.id, subject);
 
   let semester1FinalElement = `<div title="Najpierw dodaj ocenę proponowaną">-</div>`;
 
   if (semester1FinalGrade?.predicted?.value) {
     semester1FinalElement = semester1FinalGrade?.final?.value
-      ? getFinalGradeElement(semester1FinalGrade.final, "final")
+      ? getFinalGradeElement(
+          semester1FinalGrade.final,
+          semester1FinalGrade.id,
+          "final",
+        )
       : getFinalGradeButton("final", 1, student.id, subject);
   }
 
@@ -538,14 +555,22 @@ function renderStudentRow(student, index, subject, semester = 3) {
     student.finalGrades.find((grade) => grade.semester === 2) || null;
 
   const semester2PredictedElement = semester2FinalGrade?.predicted
-    ? getFinalGradeElement(semester2FinalGrade.predicted, "predicted")
+    ? getFinalGradeElement(
+        semester2FinalGrade.predicted,
+        semester2FinalGrade.id,
+        "predicted",
+      )
     : getFinalGradeButton("predicted", 2, student.id, subject);
 
   let semester2FinalElement = `<div title="Najpierw dodaj ocenę proponowaną">-</div>`;
 
   if (semester2FinalGrade?.predicted?.value) {
     semester2FinalElement = semester2FinalGrade?.final?.value
-      ? getFinalGradeElement(semester2FinalGrade.final, "final")
+      ? getFinalGradeElement(
+          semester2FinalGrade.final,
+          semester2FinalGrade.id,
+          "final",
+        )
       : getFinalGradeButton("final", 2, student.id, subject);
   }
 
@@ -814,11 +839,13 @@ async function openFinalGradeModal(studentId, subject, semester, gradeType) {
   form.elements["isEditingGrade"].value =
     gradeType === "final" ? "true" : "false";
   form.elements["typeInput"].value =
-    gradeType === "final"
-      ? "Końcowa"
+    "Klasyfikacyjna " +
+    (semester === 1 ? "śródroczna " : semester === 2 ? "roczna " : "błąd ") +
+    (gradeType === "final"
+      ? "końcowa "
       : gradeType === "predicted"
-        ? "Przewidywana"
-        : "błąd";
+        ? "przewidywana "
+        : "błąd ");
 
   document
     .querySelector("#btn-delete-grade")
@@ -1244,25 +1271,30 @@ document
       e.target["semesterInput"].value.trim(),
     );
 
-    const verification =
-      studentId !== null && isGradeCorrect && semester !== null;
+    const verification = isGradeCorrect && semester !== null;
 
     if (!verification) {
       Toast.error("Nieprawidłowe dane", 5000);
       return;
     }
 
-    console.log({ studentId, grade, comment });
-
     try {
       // NEW PREDICTED GRADE
       if (e.target["isEditingGrade"].value.trim() === "false") {
         console.log("Form submit - new predicted final grade");
+
+        if (studentId === nul) {
+          Toast.error("Nieprawidłowe dane", 5000);
+          return;
+        }
+
         const gradeObject = {
           subject: e.target["subjectInput"].value.trim(),
           semester: semester,
           predicted: grade,
           final: null,
+          predictedComment: comment,
+          finalComment: null,
         };
 
         await apiRequest(`/api/students/${studentId}/final-grades`, {
@@ -1280,24 +1312,28 @@ document
           "Form submit - new final final grade or edited final grade (final or predicted)",
         );
 
-        return;
-
-        const assignmentId = parseNonNegativeInteger(
-          e.target["assignmentInput"].value.trim(),
+        const gradeId = parseNonNegativeInteger(
+          e.target["gradeIdInput"].value.trim(),
         );
 
-        const gradeObject = {
-          value: e.target["gradeInput"].value.trim(),
-          comment: e.target["commentInput"].value.trim(),
-          assignmentId,
-        };
+        const gradeObject = {};
+        const gradeType = e.target["typeInput"].value.trim();
+        if (gradeType === "predicted") {
+          gradeObject.predicted = e.target["gradeInput"].value.trim();
+          gradeObject.predictedComment = e.target["commentInput"].value.trim();
+        }
+        if (gradeType === "final") {
+          gradeObject.final = e.target["gradeInput"].value.trim();
+          gradeObject.finalComment = e.target["commentInput"].value.trim();
+        }
+        console.log(gradeObject);
 
-        if (gradeId === null || assignmentId === null) {
+        if (gradeId === null) {
           Toast.error("Nieprawidłowe dane", 5000);
           return;
         }
 
-        await apiRequest(`/api/grades/${gradeId}`, {
+        await apiRequest(`/api/final-grades/${gradeId}`, {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
@@ -1305,7 +1341,7 @@ document
           body: JSON.stringify(gradeObject),
         });
 
-        Toast.success("Pomyślnie zaktualizowano ocenę", 5000);
+        Toast.success("Pomyślnie zaktualizowano ocenę klasyfikacyjną", 5000);
       }
       closeModal("finalGradeModal");
 
@@ -1410,89 +1446,64 @@ async function editFinalGrade(gradeId, gradeType = null) {
     return;
   }
 
-  return;
   /// get grade info
 
-  const gradeRes = await fetch(`${API_URL}/api/grades/${gradeId}`);
-
-  if (!gradeRes.ok) {
-    const errorData = await gradeRes.json();
-    throw new Error(errorData.message || `API Error: ${gradeRes.status}`);
-  }
-
-  const gradeDataResult = await gradeRes.json();
+  const gradeDataResult = await apiRequest(`/api/final-grades/${gradeId}`);
   const gradeData = gradeDataResult.result;
 
-  /// get grade + student
+  console.log(gradeData);
 
-  if (improvementIndex === null) {
-    // GRADE EDIT
-    const form = document.getElementById("gradeForm");
-    form.reset();
+  /// get student info
 
-    await renderAssignmentsSelect(
-      gradeData.assignment.classId,
-      gradeData.assignment.semester,
-    );
+  const studentDataResult = await apiRequest(
+    `/api/students/${gradeData.studentId}`,
+  );
+  const studentData = studentDataResult.result;
 
-    form.elements["subjectInput"].value = gradeData.assignment.subjectName;
-    form.elements["weightInput"].value = gradeData.assignment.weight;
-    form.elements["studentIdInput"].value = gradeData.studentId;
-    form.elements["gradeInput"].value = gradeData.value;
-    form.elements["assignmentInput"].value = gradeData.assignment.id;
-    form.elements["commentInput"].value = gradeData.comment;
-    form.elements["isEditingGrade"].value = "true";
-    document
-      .querySelector("#btn-delete-grade")
-      ?.style.setProperty("display", "inline-block");
-    document
-      .querySelector("#btn-improve-grade")
-      ?.style.setProperty("display", "inline-block");
-    form.elements["gradeIdInput"].value = gradeData.id;
-    document.querySelector("#btn-delete-grade").dataset.gradeId = gradeData.id;
-    document.querySelector("#btn-improve-grade").dataset.gradeId = gradeData.id;
+  /// get subjects info
 
-    document
-      .querySelector("#gradeModal")
-      .querySelector("#modalTitle").innerHTML = `Edycja oceny -
-          <p id="grade-receiver" style="display: inline">${gradeData.student.lastName} ${gradeData.student.firstName}</p>`;
-    openModal("gradeModal");
-  } // IMPROVEMENT EDIT
-  else {
-    const form = document.getElementById("improvementForm");
-    form.reset();
+  const subjectsResult = await apiRequest(`/api/subjects`);
+  const subjects = subjectsResult.result;
 
-    form.elements["subjectInput"].value = gradeData.assignment.subjectName;
-    form.elements["weightInput"].value = gradeData.assignment.weight;
-    form.elements["weightInput"].removeAttribute("disabled");
+  ///
 
-    form.elements["gradeIdInput"].value = gradeId;
-    form.elements["improvementIdInput"].value = improvementIndex;
+  const form = document.getElementById("finalGradeForm");
+  form.reset();
 
-    form.elements["oldGradeInput"].value = gradeData.value;
-    form.elements["newGradeInput"].value =
-      gradeData.improvements[improvementIndex].value;
+  form.elements["subjectDisplay"].value = subjects[gradeData.subject];
+  form.elements["gradeIdInput"].value = gradeId;
+  form.elements["commentInput"].value =
+    gradeType === "predicted"
+      ? gradeData.predicted.comment
+      : gradeType === "final"
+        ? gradeData.final.comment
+        : "błąd";
+  form.elements["typeDisplay"].value =
+    `Klasyfikacyjna ${gradeData.semester === 1 ? "śródroczna" : gradeData.semester === 2 ? "roczna" : "błąd"} ${gradeType === "predicted" ? "przewidywana" : gradeType === "final" ? "końcowa" : "błąd"}`;
+  form.elements["typeInput"].value = gradeType;
+  form.elements["semesterInput"].value = gradeData.semester;
+  form.elements["gradeInput"].value =
+    gradeType === "predicted"
+      ? gradeData.predicted.value
+      : gradeType === "final"
+        ? gradeData.final.value
+        : "błąd";
+  form.elements["isEditingGrade"].value = "true";
+  /*document
+    .querySelector("#btn-delete-grade")
+    ?.style.setProperty("display", "inline-block");
+  document
+    .querySelector("#btn-improve-grade")
+    ?.style.setProperty("display", "inline-block");*/
 
-    form.elements["assignmentInput"].value =
-      `${gradeData.assignment.typeName} - ${gradeData.assignment.title}`;
-    form.elements["commentInput"].value =
-      gradeData.improvements[improvementIndex].comment;
-    form.elements["isEditingGrade"].value = "true";
-    form.elements["gradeIdInput"].value = gradeData.id;
+  //document.querySelector("#btn-delete-grade").dataset.gradeId = gradeData.id;
+  //document.querySelector("#btn-improve-grade").dataset.gradeId = gradeData.id;
 
-    const deleteBtn = document.querySelector("#btn-delete-improvement");
-    if (deleteBtn) {
-      deleteBtn.style.setProperty("display", "inline-block");
-      deleteBtn.dataset.gradeId = gradeId;
-      deleteBtn.dataset.improvementId = improvementIndex;
-    }
+  document.querySelector("#gradeModal").querySelector("#modalTitle").innerHTML =
+    `Edycja oceny -
+          <p id="grade-receiver" style="display: inline">${studentData.lastName} ${studentData.firstName}</p>`;
 
-    document
-      .querySelector("#gradeModal")
-      .querySelector("#modalTitle").innerHTML = `Edycja oceny -
-          <p id="grade-receiver" style="display: inline">${gradeData.student.lastName} ${gradeData.student.firstName}</p>`;
-    openModal("improvementModal");
-  }
+  openModal("finalGradeModal");
 }
 
 /* * ASSIGNMENTS * */

@@ -1483,6 +1483,18 @@ app.get("/api/students/:id/final-grades", (req, res) => {
   res.json({ result });
 });
 
+// GET final grade by id
+app.get("/api/final-grades/:id", (req, res) => {
+  const gradeId = Number(req.params.id);
+  const grade = findById(db.finalGrades || [], gradeId);
+
+  if (!grade) {
+    return res.status(404).json({ message: "Final grade not found" });
+  }
+
+  res.json({ result: grade });
+});
+
 /*
 {
   "subject": "ASTRONOMY",
@@ -1493,7 +1505,14 @@ app.get("/api/students/:id/final-grades", (req, res) => {
 */
 app.post("/api/students/:studentId/final-grades", (req, res) => {
   const studentId = Number(req.params.studentId);
-  const { subject, semester, predicted, final } = req.body;
+  const {
+    subject,
+    semester,
+    predicted,
+    final,
+    predictedComment,
+    finalComment,
+  } = req.body;
 
   const student = findById(db.students, studentId);
 
@@ -1578,6 +1597,7 @@ app.post("/api/students/:studentId/final-grades", (req, res) => {
           value: predicted,
           createdAt: now,
           teacherId,
+          comment: predictedComment,
         }
       : null,
 
@@ -1586,6 +1606,7 @@ app.post("/api/students/:studentId/final-grades", (req, res) => {
           value: final,
           createdAt: now,
           teacherId,
+          comment: finalComment,
         }
       : null,
   };
@@ -1609,6 +1630,19 @@ app.post("/api/students/:studentId/final-grades", (req, res) => {
   });
 });
 
+/*
+{
+  "final": "4",
+  "finalComment": "Dobra praca w całym semestrze"
+}
+{
+  "final": null DELETE
+}
+{
+  "predicted": null, X NIE ZADZIAŁA
+  "final": not null
+}
+*/
 // PUT update final grade
 app.put("/api/final-grades/:id", (req, res) => {
   const gradeId = Number(req.params.id);
@@ -1620,18 +1654,25 @@ app.put("/api/final-grades/:id", (req, res) => {
   }
 
   const grade = findById(db.finalGrades || [], gradeId);
-
   if (!grade) {
     return res.status(404).json({
       message: "Final grade not found",
     });
   }
 
-  const { predicted, final } = req.body;
+  const { predicted, final, predictedComment, finalComment } = req.body;
 
   if (predicted === undefined && final === undefined) {
     return res.status(400).json({
       message: "No grade data provided",
+    });
+  }
+
+  const nextFinal = final === undefined ? grade.final : final;
+
+  if (predicted === null && nextFinal !== null) {
+    return res.status(400).json({
+      message: "Cannot delete predicted grade while final grade exists",
     });
   }
 
@@ -1664,7 +1705,6 @@ app.put("/api/final-grades/:id", (req, res) => {
 
   const updated = {
     ...grade,
-
     predicted:
       predicted === undefined
         ? grade.predicted
@@ -1674,8 +1714,9 @@ app.put("/api/final-grades/:id", (req, res) => {
               value: predicted,
               createdAt: now,
               teacherId: teacher.id,
+              comment:
+                typeof predictedComment === "string" ? predictedComment : "",
             },
-
     final:
       final === undefined
         ? grade.final
@@ -1685,13 +1726,13 @@ app.put("/api/final-grades/:id", (req, res) => {
               value: final,
               createdAt: now,
               teacherId: teacher.id,
+              comment: typeof finalComment === "string" ? finalComment : "",
             },
   };
 
   try {
     updateDatabase((next) => {
       const index = next.finalGrades.findIndex((item) => item.id === gradeId);
-
       next.finalGrades[index] = updated;
     });
   } catch (error) {
