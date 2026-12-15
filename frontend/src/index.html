@@ -1,1 +1,120 @@
 <a href="./teacher">Zaloguj się jako nauczyciel</a>
+
+<div class="combobox">
+  <input
+    type="text"
+    id="combobox-input"
+    placeholder="Wybierz lub wpisz..."
+    autocomplete="off"
+  />
+  <span class="arrow">▼</span>
+  <ul class="combobox-list" id="combobox-list">
+    <li>Warszawa</li>
+    <li>Kraków</li>
+    <li>Wrocław</li>
+    <li>Gdańsk</li>
+    <li>Poznań</li>
+    <li>Zakopane</li>
+  </ul>
+</div>
+
+<style>
+  .combobox {
+    position: relative;
+    width: 260px;
+    font-family: sans-serif;
+  }
+
+  .combobox input {
+    width: 100%;
+    padding: 10px 32px 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    box-sizing: border-box;
+    font-size: 14px;
+  }
+
+  .combobox input:focus {
+    outline: none;
+    border-color: #0066cc;
+  }
+
+  .combobox .arrow {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 10px;
+    color: #666;
+    pointer-events: none;
+  }
+
+  .combobox-list {
+    display: none; /* Domyślnie ukryta */
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    max-height: 180px;
+    overflow-y: auto;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    z-index: 100;
+  }
+
+  .combobox-list.open {
+    display: block;
+  }
+
+  .combobox-list li {
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  .combobox-list li:hover {
+    background-color: #f0f4f8;
+  }
+</style>
+
+<script>
+  const input = document.getElementById("combobox-input");
+  const list = document.getElementById("combobox-list");
+  const items = list.querySelectorAll("li");
+
+  // Otwórz listę po kliknięciu w pole
+  input.addEventListener("focus", () => {
+    list.classList.add("open");
+  });
+
+  // Filtruj opcje podczas pisania
+  input.addEventListener("input", () => {
+    const filter = input.value.toLowerCase();
+    list.classList.add("open");
+
+    items.forEach((item) => {
+      const text = item.textContent.toLowerCase();
+      item.style.display = text.includes(filter) ? "block" : "none";
+    });
+  });
+
+  // Wpisz wybraną opcję do inputa po kliknięciu
+  items.forEach((item) => {
+    item.addEventListener("click", () => {
+      input.value = item.textContent;
+      list.classList.remove("open");
+    });
+  });
+
+  // Zamknij listę po kliknięciu poza komponentem
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".combobox")) {
+      list.classList.remove("open");
+    }
+  });
+</script>
