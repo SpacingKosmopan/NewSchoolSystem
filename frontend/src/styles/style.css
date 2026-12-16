@@ -103,6 +103,7 @@ body {
   color: white;
   border: none;
   border-radius: 4px;
+  margin: 0 3px;
   width: 28px;
   height: 28px;
   font-weight: bold;
@@ -286,4 +287,236 @@ fieldset.form-group legend {
 
 .radio-group input[type="radio"] {
   margin: 0;
+}
+
+/* * HEADER * */
+
+.journal-heading {
+  justify-content: space-between;
+  padding: 12px 0 18px;
+  border-bottom: 1px solid var(--librus-border);
+  margin-bottom: 18px;
+}
+
+.journal-heading p {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #444;
+}
+
+.semester-select select {
+  min-width: 150px;
+  padding: 8px 32px 8px 12px;
+  border: 1px solid var(--librus-border);
+  border-radius: 5px;
+  background-color: #fff;
+  color: #444;
+  font-size: 0.9rem;
+  cursor: pointer;
+  outline: none;
+}
+
+/* * JOURNAL TABLE * */
+
+.grades-table-container {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--librus-border);
+  border-radius: 6px;
+}
+
+.grades-table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.grades-table th {
+  padding: 12px 8px;
+  background-color: #f5f7f9;
+  color: #555;
+  font-weight: 600;
+  border-bottom: 2px solid #e0e0e0;
+  white-space: nowrap;
+}
+
+.grades-table td {
+  padding: 3px 7px;
+  border-bottom: 1px solid #eeeeee;
+  vertical-align: middle;
+}
+
+.grades-table tbody tr {
+  background-color: #fff;
+  transition: background-color 0.15s ease;
+}
+
+.grades-table tbody tr:hover {
+  background-color: #e6eae1;
+}
+
+.grades-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* * STUDENT NUMBER * */
+
+.grades-table td:first-child {
+  width: 35px;
+  color: #888;
+  font-size: 0.85rem;
+}
+
+/* * LAST AND FIRST NAME * */
+
+.grades-table td:nth-child(2) {
+  text-align: left;
+  min-width: 180px;
+  font-weight: 500;
+  color: #333;
+}
+
+/* * GRADES - SINGLE GRADE * */
+
+.single-grade,
+.final-grade {
+  box-sizing: border-box;
+  width: 20px;
+  height: 23px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  margin: 0 2px;
+
+  border: none;
+
+  background-color: var(--grade-background-color);
+  color: var(--grade-color);
+
+  font-size: 14px;
+  font-weight: 500;
+
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+/* Oceny i poprawy */
+
+.grades-table td:nth-child(3),
+.grades-table td:nth-child(4),
+.grades-table td:nth-child(5) {
+  white-space: nowrap;
+}
+
+/* * GRADES - ADD BUTTONS * */
+
+.add-grade-btn,
+.add-final-grade {
+  width: 20px;
+  height: 20px;
+
+  margin: 0 3px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 4px;
+
+  background-color: var(--librus-green);
+  color: #fff;
+
+  font-size: 1.1rem;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.add-grade-btn:hover,
+.add-final-grade:hover {
+  background-color: var(--librus-green-hover);
+  transform: scale(1.05);
+}
+
+.add-grade-btn:active,
+.add-final-grade:active {
+  transform: scale(0.95);
+}
+
+/* * GRADES - AVERAGES * */
+
+.grades-table td {
+  font-variant-numeric: tabular-nums;
+}
+
+/* * TABLE HEADING GROUPS * */
+
+.grades-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.grades-table .group-row th {
+  padding: 13px 8px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  border-bottom: 1px solid #dcdcdc;
+  border-right: 1px solid #fff;
+}
+
+.grades-table .column-row th {
+  background: #f7f8fa;
+  color: #555;
+  padding: 10px 7px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-bottom: 2px solid #dcdcdc;
+  white-space: nowrap;
+}
+
+/* Separators */
+
+.grades-table .semester-1 {
+  border-left: 2px solid #d5e2c2;
+}
+
+.grades-table .semester-2 {
+  border-left: 2px solid #d5e2c2;
+}
+
+.grades-table .classification-column {
+  background-color: #f5f7fb;
+}
+
+.grades-table .annual-average-column {
+  background-color: #edf5f3;
+  color: #28645b;
+  border-left: 2px solid #c8ded9;
+}
+
+.grades-table tbody td:nth-child(3),
+.grades-table tbody td:nth-child(8) {
+  border-left: 2px solid #e0e6d9;
+}
+
+.grades-table tbody td:nth-child(4),
+.grades-table tbody td:nth-child(9) {
+  text-align: left;
+}
+
+.grades-table tbody td:nth-child(6),
+.grades-table tbody td:nth-child(11) {
+  border-left: 2px solid #dce3ed;
 }

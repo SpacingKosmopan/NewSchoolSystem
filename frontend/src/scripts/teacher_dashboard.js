@@ -354,36 +354,52 @@ async function renderJournal(body, teacherId, schoolId, classId, subject) {
 
 function renderGradesTable(classId, students, subject) {
   const container = document.createElement("div");
+  container.className = "grades-table-container";
   const table = document.createElement("table");
+  table.className = "grades-table";
 
-  let html = `<thead>`;
+  let html = `<thead>
+    <tr class="group-row">
+      <th colspan="2" class="group-student">Uczeń</th>`;
 
-  html += `   
-      <tr>
-        <th>Nr</th>
-        <th>Nazwisko i imię</th>`;
-
-  if (selectedSemester == 1 || selectedSemester == 3)
+  if (selectedSemester == 1 || selectedSemester == 3) {
     html += `
-        <th title="Dodaj oceny seryjnie - okres 1">
-          <button type="button" class="add-grade-btn" data-grade-add-type="multiple" data-semester="1" data-class-id="${classId}">+</button>
-        </th>
-        <th>Okres 1</th>
-        <th>Śr.I</th>
-        <th colspan="2">Podsumowanie</th>`;
-  if (selectedSemester == 2 || selectedSemester == 3)
-    html += `
-        <th title="Dodaj oceny seryjnie - okres 2">
-          <button type="button" class="add-grade-btn" data-grade-add-type="multiple" data-semester="2" data-class-id="${classId}">+</button>
-        </th>
-        <th>Okres 2</th>
-        <th>Śr.2</th>
-        <th>Śr.k.</th>
-        <th colspan="2">Podsumowanie</th>
-      </tr>
-  `;
+      <th colspan="5" class="group-semester semester-1">
+        Semestr I
+      </th>`;
+  }
 
-  html += `</thead>`;
+  if (selectedSemester == 2 || selectedSemester == 3) {
+    html += `
+      <th colspan="6" class="group-semester semester-2">
+        Semestr II
+      </th>`;
+  }
+
+  html += `</tr><tr class="column-row">
+    <th>Nr</th>
+    <th>Nazwisko i imię</th>`;
+
+  if (selectedSemester == 1 || selectedSemester == 3) {
+    html += `
+      <th class="semester-1"><button type="button" class="add-grade-btn" data-grade-add-type="multiple" data-semester="1" data-class-id="${classId}">+</button></th>
+      <th class="semester-1">Oceny</th>
+      <th class="average-column">Śr. I</th>
+      <th class="classification-column">Proponowana</th>
+      <th class="classification-column">Końcowa</th>`;
+  }
+
+  if (selectedSemester == 2 || selectedSemester == 3) {
+    html += `
+      <th class="semester-2"><button type="button" class="add-grade-btn" data-grade-add-type="multiple" data-semester="2" data-class-id="${classId}">+</button></th>
+      <th class="semester-2">Oceny</th>
+      <th class="average-column">Śr. II</th>
+      <th class="annual-average-column">Śr. roczna</th>
+      <th class="classification-column">Proponowana</th>
+      <th class="classification-column">Końcowa</th>`;
+  }
+
+  html += `</tr></thead>`;
 
   table.innerHTML = html;
 
@@ -475,15 +491,18 @@ function renderGradesTable(classId, students, subject) {
 
     const addFinalGradeBtn = event.target.closest(".add-final-grade-btn");
     if (addFinalGradeBtn && container.contains(addFinalGradeBtn)) {
-      const addType = addGradeBtn.dataset.gradeAddType; // "final" | "predicted"
-      const semester = parseNonNegativeInteger(addGradeBtn.dataset.semester);
-      const studentId = parseNonNegativeInteger(addGradeBtn.dataset.studentId);
-      const subject = addGradeBtn.dataset.subject;
+      const addType = addFinalGradeBtn.dataset.gradeAddType; // "final" | "predicted"
+      const semester = parseNonNegativeInteger(
+        addFinalGradeBtn.dataset.semester,
+      );
+      const studentId = parseNonNegativeInteger(
+        addFinalGradeBtn.dataset.studentId,
+      );
+      const subject = addFinalGradeBtn.dataset.subject;
 
       if (
         semester === null ||
-        addType !== "final" ||
-        addType !== predicted ||
+        (addType !== "final" && addType !== predicted) ||
         subject === null
       ) {
         Toast.error("Błąd danych", 5000);
@@ -641,7 +660,7 @@ function renderStudentRow(student, index, subject, semester = 3) {
     <td>${renderGrades(semester1Grades)}</td>
     <td>${formatAverage(semester1Average)}</td>
 
-    <td>( ${semester1PredictedElement} )</td>
+    <td>(${semester1PredictedElement})</td>
 
     <td>${semester1FinalElement}</td>`;
 
@@ -661,7 +680,7 @@ function renderStudentRow(student, index, subject, semester = 3) {
     <td>${formatAverage(semester2Average)}</td>
     <td>${formatAverage(yearAverage)}</td>
 
-    <td>( ${semester2PredictedElement} )</td>
+    <td>(${semester2PredictedElement})</td>
 
     <td>${semester2FinalElement}</td>
   `;
@@ -731,7 +750,7 @@ function renderGrades(grades) {
         )
         .join("");
 
-      return ` [ ` + renderSingleGrade(grade) + `${improvementsHtml} ] `;
+      return `[` + renderSingleGrade(grade) + `${improvementsHtml}]`;
     })
     .join("");
 }

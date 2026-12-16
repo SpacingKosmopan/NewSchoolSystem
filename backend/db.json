@@ -239,6 +239,33 @@
       "comment": "",
       "createdAt": "2026-12-15T18:41:41.123Z",
       "improvements": []
+    },
+    {
+      "id": 3,
+      "studentId": 1,
+      "assignmentId": 1,
+      "value": "2",
+      "comment": "45%",
+      "createdAt": "2026-12-16T16:05:18.681Z",
+      "improvements": []
+    },
+    {
+      "id": 4,
+      "studentId": 1,
+      "assignmentId": 0,
+      "value": "5",
+      "comment": "",
+      "createdAt": "2026-12-16T16:07:00.650Z",
+      "improvements": []
+    },
+    {
+      "id": 5,
+      "studentId": 1,
+      "assignmentId": 5,
+      "value": "4",
+      "comment": "",
+      "createdAt": "2026-12-16T16:07:15.323Z",
+      "improvements": []
     }
   ],
   "attendanceStatuses": {
@@ -280,6 +307,21 @@
         "teacherId": 0,
         "comment": ""
       }
+    },
+    {
+      "id": 1,
+      "studentId": 1,
+      "classId": 0,
+      "subject": "ASTRONOMY",
+      "schoolYear": "2026/2027",
+      "semester": 1,
+      "predicted": {
+        "value": "3",
+        "createdAt": "2026-12-16T16:07:18.971Z",
+        "teacherId": 0,
+        "comment": ""
+      },
+      "final": null
     }
   ]
 }

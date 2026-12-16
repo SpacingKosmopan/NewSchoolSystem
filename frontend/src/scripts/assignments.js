@@ -14,6 +14,8 @@ export async function renderAssignmentsSelect(classId, semester) {
     `/api/classes/${classId}/assignments/${semester}`,
   );
 
+  const gradeTypes = await apiRequest(`/api/grade-types`);
+
   const form = document.getElementById("gradeForm");
   const form2 = document.getElementById("multGradingForm");
 
@@ -22,13 +24,13 @@ export async function renderAssignmentsSelect(classId, semester) {
 
   if (!assignmentSelect && !assignmentSelect2) return;
 
-  const defaultOptionHTML = '<option value="">Wybierz temat</option>';
+  const defaultOptionHTML = `<option value="">Wybierz temat (okres ${semester})</option>`;
   if (assignmentSelect) assignmentSelect.innerHTML = defaultOptionHTML;
   if (assignmentSelect2) assignmentSelect2.innerHTML = defaultOptionHTML;
 
   assignments.result?.forEach((assignment) => {
     const option = new Option(
-      `${assignment.type}: ${assignment.title} - okres ${assignment.semester}`,
+      `${gradeTypes.result[assignment.type]}: ${assignment.title}`,
       assignment.id,
     );
 
