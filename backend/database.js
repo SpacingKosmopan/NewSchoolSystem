@@ -18,7 +18,84 @@ function saveDatabase(data) {
   fs.renameSync(TEMP_PATH, DB_PATH);
 }
 
+const db = loadDatabase();
+
+// HELPERS
+
+function updateDatabase(callback) {
+  const next = structuredClone(db);
+
+  callback(next);
+
+  saveDatabase(next);
+  Object.assign(db, next);
+}
+
+function nextId(collection) {
+  return collection.length > 0
+    ? Math.max(...collection.map((item) => item.id)) + 1
+    : 0;
+}
+
+function findById(collection, id) {
+  return collection.find((item) => item.id === Number(id));
+}
+
+function validSubject(subject) {
+  return Object.hasOwn(db.subjects, subject);
+}
+
+function validGradeType(type) {
+  return Object.hasOwn(db.gradeTypes, type);
+}
+
+function validGrade(value) {
+  return [
+    "0",
+    "1",
+    "1+",
+    "2=",
+    "2-",
+    "2",
+    "2+",
+    "3=",
+    "3-",
+    "3",
+    "3+",
+    "4=",
+    "4-",
+    "4",
+    "4+",
+    "5=",
+    "5-",
+    "5",
+    "5+",
+    "6=",
+    "6",
+  ].includes(value);
+}
+
+function validWeight(weight) {
+  return Number.isInteger(weight) && weight >= 0;
+}
+
+function validSemester(semester) {
+  return semester === 1 || semester === 2;
+}
+
+function validFinalGrade(value) {
+  return ["1", "2", "3", "4", "5", "6"].includes(value);
+}
+
 module.exports = {
-  loadDatabase,
-  saveDatabase,
+  db,
+  updateDatabase,
+  nextId,
+  findById,
+  validSubject,
+  validGradeType,
+  validGrade,
+  validWeight,
+  validSemester,
+  validFinalGrade,
 };

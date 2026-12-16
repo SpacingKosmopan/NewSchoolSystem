@@ -96,7 +96,7 @@ export async function openMultGradingModal(subject, classId, semester) {
     );
   });
 
-  renderGradeInputSelects();
+  await renderGradeInputSelects();
 
   openModal("multGradingModal");
 }
@@ -696,7 +696,6 @@ window.editGrade = async (gradeId, improvementIndex = null) => {
     form.elements["subjectInput"].value = gradeData.assignment.subjectName;
     form.elements["weightInput"].value = gradeData.assignment.weight;
     form.elements["studentIdInput"].value = gradeData.studentId;
-    form.elements["gradeInput"].value = gradeData.value;
     form.elements["assignmentInput"].value = gradeData.assignment.id;
     form.elements["commentInput"].value = gradeData.comment;
     form.elements["isEditingGrade"].value = "true";
@@ -714,6 +713,11 @@ window.editGrade = async (gradeId, improvementIndex = null) => {
       .querySelector("#gradeModal")
       .querySelector("#modalTitle").innerHTML = `Edycja oceny -
           <p id="grade-receiver" style="display: inline">${gradeData.student.lastName} ${gradeData.student.firstName}</p>`;
+
+    await renderGradeInputSelects();
+
+    form.elements["gradeInput"].value = gradeData.value;
+
     openModal("gradeModal");
   } // IMPROVEMENT EDIT
   else {
@@ -749,6 +753,7 @@ window.editGrade = async (gradeId, improvementIndex = null) => {
       .querySelector("#gradeModal")
       .querySelector("#modalTitle").innerHTML = `Edycja oceny -
           <p id="grade-receiver" style="display: inline">${gradeData.student.lastName} ${gradeData.student.firstName}</p>`;
+
     openModal("improvementModal");
   }
 };

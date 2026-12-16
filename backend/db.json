@@ -266,6 +266,15 @@
       "comment": "",
       "createdAt": "2026-12-16T16:07:15.323Z",
       "improvements": []
+    },
+    {
+      "id": 6,
+      "studentId": 0,
+      "assignmentId": 2,
+      "value": "5",
+      "comment": "",
+      "createdAt": "2026-12-16T16:31:56.626Z",
+      "improvements": []
     }
   ],
   "attendanceStatuses": {
